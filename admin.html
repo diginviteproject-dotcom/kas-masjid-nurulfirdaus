@@ -26,6 +26,7 @@
     .hide{display:none !important}
     .trx{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f1f4fa}
     .in{color:var(--green)} .out{color:var(--red)}
+    .menu-link{display:block;padding:12px;margin-bottom:8px;background:#f4f7fd;border-radius:12px;text-decoration:none;color:#162033;font-weight:700}
     .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #e8ecf4;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 6px 10px;z-index:99}
     .nav-item{text-decoration:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600}
     .nav-item.active{color:var(--navy)}
@@ -59,13 +60,16 @@
         </form>
         <div class="status" id="loginStatus"></div>
       </div>
+
       <div class="card hide" id="viewMenu">
         <div class="card-title">Menu Pengelola</div>
-        <a href="#" onclick="bukaTab('catat')" style="display:block;padding:12px;margin-bottom:8px;background:#f4f7fd;border-radius:12px;text-decoration:none;color:#162033;font-weight:700">＋ Catat Transaksi</a>
-        <a href="#" onclick="bukaTab('user')" style="display:block;padding:12px;margin-bottom:8px;background:#f4f7fd;border-radius:12px;text-decoration:none;color:#162033;font-weight:700">👥 Kelola Pengguna</a>
-        <a href="#" onclick="bukaTab('riwayat')" style="display:block;padding:12px;margin-bottom:8px;background:#f4f7fd;border-radius:12px;text-decoration:none;color:#162033;font-weight:700">☰ Riwayat & Hapus</a>
+        <a href="#" class="menu-link" onclick="bukaTab('catat')">＋ Catat Transaksi</a>
+        <a href="#" class="menu-link" onclick="bukaTab('user')">👥 Kelola Pengguna</a>
+        <a href="#" class="menu-link" onclick="bukaTab('pengaturan')">⚙️ Pengaturan Masjid & Rekening</a>
+        <a href="#" class="menu-link" onclick="bukaTab('riwayat')">☰ Riwayat & Hapus</a>
         <button class="btn-danger" onclick="doLogout()">Logout</button>
       </div>
+
       <div class="card hide" id="viewCatat">
         <div class="card-title">Catat Transaksi</div>
         <form id="formCatat">
@@ -77,7 +81,9 @@
           <button type="submit">Simpan</button>
         </form>
         <div class="status" id="catatStatus"></div>
+        <a href="#" class="menu-link" style="margin-top:10px" onclick="tampilView('menu')">← Kembali ke Menu</a>
       </div>
+
       <div class="card hide" id="viewUser">
         <div class="card-title">Kelola Pengguna</div>
         <form id="formUser">
@@ -89,10 +95,28 @@
         </form>
         <div class="status" id="userStatus"></div>
         <div id="userList" style="margin-top:12px"></div>
+        <a href="#" class="menu-link" style="margin-top:10px" onclick="tampilView('menu')">← Kembali ke Menu</a>
       </div>
+
+      <div class="card hide" id="viewPengaturan">
+        <div class="card-title">Pengaturan Masjid & Rekening</div>
+        <form id="formPengaturan">
+          <div class="field"><label>Nama Masjid</label><input name="namaMasjid" id="setNamaMasjid" required></div>
+          <div class="field"><label>Nama Bank</label><input name="namaBank" id="setNamaBank" placeholder="BSI / BCA / BRI / Mandiri"></div>
+          <div class="field"><label>Nomor Rekening</label><input name="noRekening" id="setNoRek" placeholder="7123456789"></div>
+          <div class="field"><label>Atas Nama</label><input name="atasNama" id="setAtasNama" placeholder="Masjid Nurul Firdaus"></div>
+          <div class="field"><label>Kategori Pemasukan (pisah koma)</label><input name="katMasuk" id="setKatMasuk"></div>
+          <div class="field"><label>Kategori Pengeluaran (pisah koma)</label><input name="katKeluar" id="setKatKeluar"></div>
+          <button type="submit">Simpan Pengaturan</button>
+        </form>
+        <div class="status" id="pengaturanStatus"></div>
+        <a href="#" class="menu-link" style="margin-top:10px" onclick="tampilView('menu')">← Kembali ke Menu</a>
+      </div>
+
       <div class="card hide" id="viewRiwayat">
         <div class="card-title">Riwayat Transaksi</div>
         <div id="riwayatList"></div>
+        <a href="#" class="menu-link" style="margin-top:10px" onclick="tampilView('menu')">← Kembali ke Menu</a>
       </div>
     </div>
   </div>
@@ -131,9 +155,22 @@
     function getUser(){try{return JSON.parse(sessionStorage.getItem('kas_user')||'null')}catch(e){return null}}
     function setUser(u){sessionStorage.setItem('kas_user',JSON.stringify(u||null))}
 
-    const views = { login:document.getElementById('viewLogin'), menu:document.getElementById('viewMenu'), catat:document.getElementById('viewCatat'), user:document.getElementById('viewUser'), riwayat:document.getElementById('viewRiwayat') };
+    const views = {
+      login: document.getElementById('viewLogin'),
+      menu: document.getElementById('viewMenu'),
+      catat: document.getElementById('viewCatat'),
+      user: document.getElementById('viewUser'),
+      pengaturan: document.getElementById('viewPengaturan'),
+      riwayat: document.getElementById('viewRiwayat')
+    };
     function tampilView(n){Object.keys(views).forEach(k=>views[k].classList.add('hide'));views[n].classList.remove('hide')}
-    function bukaTab(n){tampilView(n); if(n==='user') muatUser(); if(n==='riwayat') muatRiwayat(); if(n==='catat') isiKategori();}
+    function bukaTab(n){
+      tampilView(n);
+      if(n==='user') muatUser();
+      if(n==='riwayat') muatRiwayat();
+      if(n==='catat') isiKategori();
+      if(n==='pengaturan') muatPengaturan();
+    }
 
     function initData(){
       showLoad('Memuat data awal...');
@@ -198,6 +235,46 @@
         document.getElementById('catatStatus').textContent='✓ Tersimpan';
         this.reset(); isiKategori();
       }).catch(err => { hideLoad(); document.getElementById('catatStatus').textContent='✗ '+err; });
+    }
+
+    function muatPengaturan(){
+      showLoad('Memuat pengaturan...');
+      fetch(window.KAS_API_URL + '?action=pengaturan&token=' + getToken()).then(r=>r.json()).then(res=>{
+        hideLoad();
+        if(!res.ok){ alert(res.error); return; }
+        const p = res.peng;
+        document.getElementById('setNamaMasjid').value = p.namaMasjid || '';
+        document.getElementById('setNamaBank').value = p.namaBank || '';
+        document.getElementById('setNoRek').value = p.noRekening || '';
+        document.getElementById('setAtasNama').value = p.atasNama || '';
+        document.getElementById('setKatMasuk').value = (p.katMasuk || []).join(', ');
+        document.getElementById('setKatKeluar').value = (p.katKeluar || []).join(', ');
+      }).catch(err => { hideLoad(); alert(err); });
+    }
+
+    document.getElementById('formPengaturan').onsubmit = function(e){
+      e.preventDefault();
+      const fd = new FormData(this);
+      const payload = {
+        namaMasjid: fd.get('namaMasjid'),
+        namaBank: fd.get('namaBank'),
+        noRekening: fd.get('noRekening'),
+        atasNama: fd.get('atasNama'),
+        katMasuk: fd.get('katMasuk'),
+        katKeluar: fd.get('katKeluar')
+      };
+      showLoad('Menyimpan pengaturan...');
+      fetch(window.KAS_API_URL, {
+        method:'POST', body: JSON.stringify({ action:'simpanpengaturan', token:getToken(), payload })
+      }).then(r=>r.json()).then(res=>{
+        hideLoad();
+        if(!res.ok){ document.getElementById('pengaturanStatus').textContent='✗ '+res.error; return; }
+        document.getElementById('pengaturanStatus').textContent='✓ Pengaturan disimpan';
+        katMasuk = String(payload.katMasuk).split(',').map(s=>s.trim()).filter(Boolean);
+        katKeluar = String(payload.katKeluar).split(',').map(s=>s.trim()).filter(Boolean);
+        document.getElementById('namaMasjid').textContent = payload.namaMasjid;
+        isiKategori();
+      }).catch(err => { hideLoad(); document.getElementById('pengaturanStatus').textContent='✗ '+err; });
     }
 
     function muatUser(){
