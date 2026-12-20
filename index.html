@@ -151,6 +151,7 @@
       }
     }
 
+    // PENTING: tanpa header Content-Type agar tidak memicu preflight CORS
     async function rpc(fn, ...args) {
       if (!API || API.indexOf('GantiDengan') !== -1) {
         throw new Error('URL API di config.js belum diisi.');
@@ -159,13 +160,13 @@
       try {
         res = await fetch(API, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ fn, args })
         });
       } catch (e) {
         throw new Error('Tidak dapat terhubung ke server.');
       }
-      const j = await res.json();
+      let j;
+      try { j = await res.json(); } catch (e) { throw new Error('Respons server tidak valid.'); }
       if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan server');
       return j.data;
     }
@@ -221,13 +222,13 @@
     }
     function fmtBulan(ym) {
       if (!ym) return '-';
-      const [y, m] = ym.split('-');
-      return BLN_FULL[Number(m) - 1] + ' ' + y;
+      const p = ym.split('-');
+      return BLN_FULL[Number(p[1]) - 1] + ' ' + p[0];
     }
     function fmtTgl(ymd) {
       if (!ymd) return '-';
-      const [y, m, d] = ymd.split('-');
-      return Number(d) + ' ' + BLN[Number(m) - 1] + ' ' + y;
+      const p = ymd.split('-');
+      return Number(p[2]) + ' ' + BLN[Number(p[1]) - 1] + ' ' + p[0];
     }
     function hitungBulan(ym) {
       const prefix = ym + '-';
@@ -305,7 +306,6 @@
       const terbaru = [...S.trx].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 10);
       const rekText = `${S.peng.namaBank || ''} ${S.peng.noRekening || '-'}`.trim();
       const atas = S.peng.atasNama || S.peng.namaMasjid || '';
-
       const filtered = terbaru.filter(t => S.filter === 'all' || t.jenis.toLowerCase() === S.filter);
 
       $('appBody').innerHTML = `
@@ -544,7 +544,6 @@
       </div>`;
     }
 
-    // ============ ACTIONS ============
     async function doLogin(e) {
       e.preventDefault();
       const btn = $('btnLogin'), st = $('logStatus');
@@ -633,7 +632,6 @@
       } catch (err) { toast(err.message, 'err'); }
     }
 
-    // ============ MODAL TRANSAKSI ============
     function bukaModalTrx() {
       if (!S.user) {
         go('admin');
