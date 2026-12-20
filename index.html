@@ -2,9 +2,707 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=home.html">
-  <script>location.replace('home.html');</script>
-  <title>Kas Masjid</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#163a7a">
+  <title>Kas Masjid Nurul Firdaus</title>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --navy:#163a7a; --navy2:#1d4b99; --bg:#f4f7fb; --card:#fff;
+      --ink:#162033; --muted:#7c879b; --green:#16a34a; --red:#e11d48;
+      --line:#e8eef7; --radius:20px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;background:#e9eef7;color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+    .app{max-width:460px;margin:0 auto;min-height:100vh;background:#f7f8fc;position:relative;padding-bottom:86px;box-shadow:0 0 40px rgba(15,42,92,.12)}
+    @media(min-width:600px){.app{margin:18px auto;min-height:calc(100vh - 36px);border-radius:30px;overflow:hidden}}
+
+    /* HERO */
+    .hero{background:linear-gradient(155deg,#14336e,#1d4b99 60%,#2b63b8);color:#fff;padding:20px 20px 54px;border-bottom-left-radius:30px;border-bottom-right-radius:30px}
+    .hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-logo{width:46px;height:46px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;padding:2px;overflow:hidden;flex-shrink:0}
+    .brand-logo img{width:100%;height:100%;object-fit:contain}
+    .brand h1{font-size:14px;font-weight:800}
+    .brand p{font-size:11px;opacity:.8}
+    .avatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:1.5px solid rgba(255,255,255,.4);cursor:pointer}
+    .balance-label{font-size:12px;opacity:.82}
+    .balance-val{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+    .balance-sub{font-size:11px;opacity:.78}
+    .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px;text-align:center}
+    .qa-item{text-decoration:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:none;border:0}
+    .qa-icon{width:46px;height:46px;border-radius:14px;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(15,42,92,.18)}
+    .qa-icon svg{width:22px;height:22px}
+    .qa-item span{font-size:11px;font-weight:500}
+
+    /* CONTENT */
+    .content{background:#f7f8fc;border-top-left-radius:26px;border-top-right-radius:26px;margin-top:-28px;padding:20px 16px 14px;min-height:60vh}
+    .vault-card{background:linear-gradient(135deg,#163a7a,#0e2654);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 10px 24px rgba(15,42,92,.22);position:relative;overflow:hidden}
+    .vault-card::after{content:'';position:absolute;right:-30px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
+    .vault-top,.vault-bottom{display:flex;justify-content:space-between;font-size:11px;opacity:.85}
+    .vault-num{font-size:14px;letter-spacing:.05em;font-weight:700;margin:12px 0;line-height:1.45}
+    .mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .mini-card{background:#fff;border-radius:18px;padding:14px;border:1px solid var(--line)}
+    .mini-card .lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+    .mini-card .val{font-size:15px;font-weight:800}
+    .val.green{color:var(--green)} .val.red{color:var(--red)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px}
+    .section-head h2{font-size:16px;font-weight:800}
+    .section-head a{font-size:12px;font-weight:600;color:var(--navy);text-decoration:none;cursor:pointer}
+    .pills{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
+    .pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;background:#fff;color:var(--muted);border:1px solid #e6eaf2;cursor:pointer;white-space:nowrap}
+    .pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .trx-card{background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;border:1px solid var(--line)}
+    .trx-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+    .trx-icon.in{background:#e8f8ee;color:var(--green)} .trx-icon.out{background:#fdecef;color:var(--red)}
+    .trx-body{flex:1;min-width:0}
+    .trx-title{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trx-sub{font-size:11px;color:var(--muted)}
+    .trx-amt{font-size:13.5px;font-weight:800;white-space:nowrap}
+    .trx-amt.in{color:var(--green)} .trx-amt.out{color:var(--red)}
+    .empty-box{background:#fff;border-radius:18px;padding:24px;text-align:center;color:var(--muted);font-size:13px;border:1px solid var(--line)}
+    .card{background:#fff;border-radius:var(--radius);padding:16px;margin-bottom:12px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(15,42,92,.04)}
+    .card-title{font-size:14px;font-weight:800;margin-bottom:12px}
+
+    /* FORM & BUTTON */
+    .field{margin-bottom:10px}
+    label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+    input,select,button{font-family:inherit;font-size:14px}
+    input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #dde3ee;background:#f9fafd;color:var(--ink)}
+    .btn{width:100%;padding:13px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn:disabled{opacity:.65;cursor:wait}
+    .btn-danger{background:#fdecef;color:var(--red);border:1px solid #fbcfe0}
+    .btn-small{padding:6px 10px;font-size:11px;border-radius:8px;width:auto;margin-top:0}
+    .status{margin-top:10px;font-size:13px;text-align:center;min-height:18px}
+    .ok{color:var(--green);font-weight:600} .err{color:var(--red);font-weight:600}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f1f4fa;font-size:13px}
+    .row:last-child{border-bottom:none}
+
+    /* CHART */
+    .chart{display:flex;align-items:flex-end;justify-content:space-between;height:160px;gap:8px;padding-top:16px;border-bottom:1px solid #edf1f8}
+    .bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+    .bars{display:flex;align-items:flex-end;gap:4px;height:115px;width:100%;justify-content:center}
+    .bar{width:11px;border-radius:6px 6px 0 0;min-height:4px}
+    .bar.in{background:var(--green)} .bar.out{background:var(--red)}
+    .tbl{width:100%;border-collapse:collapse;font-size:12px}
+    .tbl th,.tbl td{padding:8px 4px;border-bottom:1px solid #eef1f7;text-align:right}
+    .tbl th:first-child,.tbl td:first-child{text-align:left}
+    .in{color:var(--green)} .out{color:var(--red)}
+
+    /* BOTTOM NAV */
+    .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:#fff;border-top:1px solid #e8ecf4;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 6px 10px;z-index:99;box-shadow:0 -6px 20px rgba(15,42,92,.06)}
+    @media(min-width:600px){.bottom-nav{bottom:18px;border-radius:0 0 30px 30px}}
+    .nav-item{text-decoration:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;background:none;border:0;cursor:pointer}
+    .nav-item.active{color:var(--navy)}
+    .nav-item svg{width:21px;height:21px}
+    .nav-plus{width:42px;height:42px;border-radius:14px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin:-14px auto 0;box-shadow:0 6px 14px rgba(22,58,122,.35);border:0;cursor:pointer}
+    .nav-plus svg{width:22px;height:22px}
+
+    /* TOAST */
+    #toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-160%);z-index:9999;background:#163a7a;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .25s ease;max-width:92vw}
+    #toast.show{transform:translate(-50%,0)}
+    #toast.ok{background:#15803d} #toast.err{background:#b91c1c}
+    .spinner{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-box{padding:28px;text-align:center;color:var(--muted)}
+    .loading-box .spinner{width:28px;height:28px;border-color:#dbe3f0;border-top-color:var(--navy);margin:0 auto 10px}
+  </style>
 </head>
-<body></body>
+<body>
+  <div id="toast"></div>
+  <div class="app">
+    <div id="appBody">
+      <div class="loading-box"><div class="spinner"></div>Memuat data kas...</div>
+    </div>
+    <nav class="bottom-nav" id="nav"></nav>
+  </div>
+
+  <script>
+    const API = window.KAS_API_URL || '';
+    const LOGO = window.KAS_LOGO_URL || '';
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const BLN_FULL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+    const S = {
+      token: sessionStorage.getItem('kas_token') || '',
+      user: null,
+      peng: {},
+      trx: [],
+      users: [],
+      tab: 'home',
+      filter: 'all',
+      search: '',
+      bulan: '',
+      loading: false,
+      cacheKey: 'kas_masjid_cache_v1'
+    };
+
+    let toastTimer = null;
+    function toast(msg, type = 'info') {
+      const el = $('toast');
+      clearTimeout(toastTimer);
+      el.className = type === 'load' ? 'show' : type + ' show';
+      el.innerHTML = (type === 'load' ? '<span class="spinner"></span>' : '') + esc(msg);
+      if (type !== 'load') {
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+    }
+
+    async function rpc(fn, ...args) {
+      if (!API || API.indexOf('GantiDengan') !== -1) {
+        throw new Error('URL API di config.js belum diisi.');
+      }
+      let res;
+      try {
+        res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fn, args })
+        });
+      } catch (e) {
+        throw new Error('Tidak dapat terhubung ke server.');
+      }
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan server');
+      return j.data;
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(S.cacheKey, JSON.stringify({
+          peng: S.peng, trx: S.trx, users: S.users, t: Date.now()
+        }));
+      } catch (e) {}
+    }
+    function loadCache() {
+      try {
+        const c = JSON.parse(localStorage.getItem(S.cacheKey) || 'null');
+        if (c && c.peng && Array.isArray(c.trx)) {
+          S.peng = c.peng; S.trx = c.trx; S.users = c.users || [];
+          if (!S.bulan && S.trx.length) S.bulan = S.trx[0].tanggal.slice(0, 7);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function boot() {
+      if (!loadCache()) {
+        $('appBody').innerHTML = '<div class="loading-box"><div class="spinner"></div>Memuat data kas...</div>';
+      } else {
+        render();
+      }
+      try {
+        const data = await rpc('apiBoot', S.token);
+        S.peng = data.peng || {};
+        S.user = data.user || null;
+        S.trx = data.transaksi || [];
+        S.users = data.pengguna || [];
+        if (!S.bulan && S.trx.length) S.bulan = S.trx[0].tanggal.slice(0, 7);
+        if (!S.bulan) S.bulan = new Date().toISOString().slice(0, 7);
+        saveCache();
+        render();
+      } catch (e) {
+        if (!S.peng.namaMasjid) {
+          $('appBody').innerHTML = `<div class="content"><div class="empty-box" style="color:#b91c1c">${esc(e.message)}<br><br><button class="btn" onclick="boot()">Coba Lagi</button></div></div>`;
+        } else {
+          toast(e.message, 'err');
+        }
+      }
+    }
+
+    function allMonths() {
+      const set = new Set(S.trx.map(t => t.tanggal.slice(0, 7)));
+      if (!set.size) set.add(new Date().toISOString().slice(0, 7));
+      return Array.from(set).sort().reverse();
+    }
+    function fmtBulan(ym) {
+      if (!ym) return '-';
+      const [y, m] = ym.split('-');
+      return BLN_FULL[Number(m) - 1] + ' ' + y;
+    }
+    function fmtTgl(ymd) {
+      if (!ymd) return '-';
+      const [y, m, d] = ymd.split('-');
+      return Number(d) + ' ' + BLN[Number(m) - 1] + ' ' + y;
+    }
+    function hitungBulan(ym) {
+      const prefix = ym + '-';
+      let masuk = 0, keluar = 0;
+      const katM = {}, katK = {};
+      S.trx.forEach(t => {
+        const isIn = t.jenis.toLowerCase() === 'pemasukan';
+        if (t.tanggal.startsWith(prefix)) {
+          if (isIn) { masuk += t.jumlah; katM[t.kategori] = (katM[t.kategori] || 0) + t.jumlah; }
+          else { keluar += t.jumlah; katK[t.kategori] = (katK[t.kategori] || 0) + t.jumlah; }
+        }
+      });
+      let saldoAwal = 0;
+      S.trx.forEach(t => {
+        if (t.tanggal < prefix + '01') saldoAwal += (t.jenis.toLowerCase() === 'pemasukan' ? t.jumlah : -t.jumlah);
+      });
+      const saldoTotal = S.trx.reduce((a, t) => a + (t.jenis.toLowerCase() === 'pemasukan' ? t.jumlah : -t.jumlah), 0);
+      const totM = Object.values(katM).reduce((a, b) => a + b, 0) || 1;
+      const totK = Object.values(katK).reduce((a, b) => a + b, 0) || 1;
+      const rincianMasuk = Object.keys(katM).map(k => ({ kategori: k, jumlah: katM[k], persen: Math.round(katM[k] / totM * 100) })).sort((a, b) => b.jumlah - a.jumlah);
+      const rincianKeluar = Object.keys(katK).map(k => ({ kategori: k, jumlah: katK[k], persen: Math.round(katK[k] / totK * 100) })).sort((a, b) => b.jumlah - a.jumlah);
+      return { saldoAwal, pemasukan: masuk, pengeluaran: keluar, saldoAkhir: saldoAwal + masuk - keluar, saldoTotal, rincianMasuk, rincianKeluar };
+    }
+    function tren6() {
+      const now = new Date();
+      const arr = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        let masuk = 0, keluar = 0;
+        S.trx.forEach(t => {
+          if (t.tanggal.startsWith(ym + '-')) {
+            if (t.jenis.toLowerCase() === 'pemasukan') masuk += t.jumlah;
+            else keluar += t.jumlah;
+          }
+        });
+        arr.push({ ym, label: BLN[d.getMonth()], masuk, keluar, selisih: masuk - keluar });
+      }
+      const mx = Math.max(...arr.map(a => Math.max(a.masuk, a.keluar)), 1);
+      arr.forEach(a => { a.pm = Math.round(a.masuk / mx * 100); a.pk = Math.round(a.keluar / mx * 100); });
+      const totalMasuk = arr.reduce((a, b) => a + b.masuk, 0);
+      const totalKeluar = arr.reduce((a, b) => a + b.keluar, 0);
+      return { arr, totalMasuk, totalKeluar, selisih: totalMasuk - totalKeluar };
+    }
+
+    function renderNav() {
+      const t = S.tab;
+      const item = (id, label, svg) => `<button class="nav-item ${t === id ? 'active' : ''}" onclick="go('${id}')">${svg}<span>${label}</span></button>`;
+      $('nav').innerHTML =
+        item('home', 'Home', '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>') +
+        item('detail', 'Detail', '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3M4 11h16M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>') +
+        `<button class="nav-plus" onclick="bukaModalTrx()" aria-label="Tambah Transaksi"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg></button>` +
+        item('laporan', 'Laporan', '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-6m4 6V7m4 10v-3M5 20h14a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>') +
+        item('admin', 'Admin', '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>');
+    }
+
+    function go(tab) {
+      S.tab = tab;
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function render() {
+      renderNav();
+      if (S.tab === 'home') renderHome();
+      else if (S.tab === 'detail') renderDetail();
+      else if (S.tab === 'laporan') renderLaporan();
+      else if (S.tab === 'rincian') renderRincian();
+      else if (S.tab === 'admin') renderAdmin();
+    }
+
+    function renderHome() {
+      if (!S.bulan || !allMonths().includes(S.bulan)) S.bulan = allMonths()[0];
+      const r = hitungBulan(S.bulan);
+      const terbaru = [...S.trx].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 10);
+      const rekText = `${S.peng.namaBank || ''} ${S.peng.noRekening || '-'}`.trim();
+      const atas = S.peng.atasNama || S.peng.namaMasjid || '';
+
+      const filtered = terbaru.filter(t => S.filter === 'all' || t.jenis.toLowerCase() === S.filter);
+
+      $('appBody').innerHTML = `
+        <div class="hero">
+          <div class="hero-top">
+            <div class="brand">
+              <div class="brand-logo"><img src="${esc(LOGO)}" alt="Logo"></div>
+              <div class="brand"><h1>${esc(S.peng.namaMasjid || 'Kas Masjid')}</h1><p>Laporan Kas Transparan</p></div>
+            </div>
+            <div class="avatar" onclick="go('admin')">${S.user ? esc((S.user.nama || 'A')[0].toUpperCase()) : 'NF'}</div>
+          </div>
+          <div class="balance-label">Total Saldo Kas</div>
+          <div class="balance-val">${rp(r.saldoTotal)}</div>
+          <div class="balance-sub">Periode ${fmtBulan(S.bulan)} · Saldo akhir ${rp(r.saldoAkhir)}</div>
+          <div class="quick-actions">
+            <button class="qa-item" onclick="go('detail')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10h18M7 15h4m-4 4h10M5 6h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg></div><span>Detail</span></button>
+            <button class="qa-item" onclick="go('laporan')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-6m4 6V7m4 10v-3M5 20h14a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg></div><span>Laporan</span></button>
+            <button class="qa-item" onclick="go('rincian')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><span>Rincian</span></button>
+            <button class="qa-item" onclick="go('admin')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/></svg></div><span>Admin</span></button>
+          </div>
+        </div>
+        <div class="content">
+          <div class="vault-card">
+            <div class="vault-top"><span>REKENING DONASI RESMI</span><span>● AKTIF</span></div>
+            <div class="vault-num">${esc(rekText)}<br><span style="font-size:11px;font-weight:600;opacity:.85">a.n. ${esc(atas)}</span></div>
+            <div class="vault-bottom">
+              <div><div style="opacity:.7;font-size:10px">BENDAHARA</div><strong>${esc(S.peng.namaMasjid || '-')}</strong></div>
+              <div style="text-align:right"><div style="opacity:.7;font-size:10px">PERIODE</div><strong>${esc(S.bulan)}</strong></div>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-card"><div class="lbl">Pemasukan Bulan Ini</div><div class="val green">+ ${rp(r.pemasukan)}</div></div>
+            <div class="mini-card"><div class="lbl">Pengeluaran Bulan Ini</div><div class="val red">- ${rp(r.pengeluaran)}</div></div>
+          </div>
+          <div class="section-head"><h2>Transaksi Terbaru</h2><a onclick="go('rincian')">Lihat semua</a></div>
+          <div class="pills">
+            <button class="pill ${S.filter === 'all' ? 'active' : ''}" onclick="S.filter='all';render()">Semua</button>
+            <button class="pill ${S.filter === 'pemasukan' ? 'active' : ''}" onclick="S.filter='pemasukan';render()">● Pemasukan</button>
+            <button class="pill ${S.filter === 'pengeluaran' ? 'active' : ''}" onclick="S.filter='pengeluaran';render()">● Pengeluaran</button>
+          </div>
+          ${filtered.length ? filtered.map(t => {
+            const isIn = t.jenis.toLowerCase() === 'pemasukan';
+            return `<div class="trx-card">
+              <div class="trx-icon ${isIn ? 'in' : 'out'}">${isIn ? '↑' : '↓'}</div>
+              <div class="trx-body"><div class="trx-title">${esc(t.keterangan)}</div><div class="trx-sub">${esc(t.kategori)} · ${fmtTgl(t.tanggal)}</div></div>
+              <div class="trx-amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${rp(t.jumlah)}</div>
+            </div>`;
+          }).join('') : '<div class="empty-box">Belum ada transaksi.</div>'}
+        </div>`;
+    }
+
+    function renderDetail() {
+      const months = allMonths();
+      if (!S.bulan || !months.includes(S.bulan)) S.bulan = months[0];
+      const r = hitungBulan(S.bulan);
+      const renderKat = (arr, cls, warna) => !arr.length
+        ? '<div class="empty-box">Tidak ada data</div>'
+        : arr.map(c => `<div style="margin-bottom:12px"><div class="row"><span>${esc(c.kategori)}</span><strong class="${cls}">${rp(c.jumlah)}</strong></div><div style="height:8px;background:#edf1f8;border-radius:99px;overflow:hidden"><div style="height:100%;width:${c.persen}%;background:${warna};border-radius:99px"></div></div><div style="font-size:11px;color:var(--muted);margin-top:3px">${c.persen}%</div></div>`).join('');
+
+      $('appBody').innerHTML = `
+        <div class="hero" style="padding-bottom:42px">
+          <div class="hero-top"><button class="qa-item" onclick="go('home')" style="flex-direction:row;gap:8px"><span>← Beranda</span></button><span style="font-size:12px">${esc(S.peng.namaMasjid || '')}</span></div>
+          <div class="balance-label">Detail Bulanan</div>
+          <div style="font-size:20px;font-weight:800;margin-top:4px">${fmtBulan(S.bulan)}</div>
+          <div class="balance-sub">Saldo akhir ${rp(r.saldoAkhir)}</div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <div class="card-title">Pilih Bulan</div>
+            <select onchange="S.bulan=this.value;render()">
+              ${months.map(m => `<option value="${m}" ${m === S.bulan ? 'selected' : ''}>${fmtBulan(m)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="card">
+            <div class="card-title">Ringkasan Bulanan</div>
+            <div class="row"><span>Saldo awal</span><strong>${rp(r.saldoAwal)}</strong></div>
+            <div class="row"><span>Pemasukan</span><strong class="in">+ ${rp(r.pemasukan)}</strong></div>
+            <div class="row"><span>Pengeluaran</span><strong class="out">- ${rp(r.pengeluaran)}</strong></div>
+            <div class="row"><strong>Saldo akhir</strong><strong>${rp(r.saldoAkhir)}</strong></div>
+          </div>
+          <div class="card"><div class="card-title">Komposisi Pemasukan</div>${renderKat(r.rincianMasuk, 'in', '#16a34a')}</div>
+          <div class="card"><div class="card-title">Komposisi Pengeluaran</div>${renderKat(r.rincianKeluar, 'out', '#e11d48')}</div>
+        </div>`;
+    }
+
+    function renderLaporan() {
+      const t = tren6();
+      $('appBody').innerHTML = `
+        <div class="hero" style="padding-bottom:42px">
+          <div class="hero-top"><button class="qa-item" onclick="go('home')" style="flex-direction:row"><span>← Beranda</span></button><span style="font-size:12px">Tren 6 Bulan</span></div>
+          <div class="balance-label">Laporan Keuangan</div>
+          <div style="font-size:20px;font-weight:800;margin-top:4px">Grafik 6 Bulan</div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <div class="card-title">Ringkasan 6 Bulan Terakhir</div>
+            <div class="row"><span>Total Pemasukan</span><strong class="in">+ ${rp(t.totalMasuk)}</strong></div>
+            <div class="row"><span>Total Pengeluaran</span><strong class="out">- ${rp(t.totalKeluar)}</strong></div>
+            <div class="row"><span>Selisih Bersih</span><strong>${rp(t.selisih)}</strong></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Grafik Pemasukan vs Pengeluaran</div>
+            <div class="chart">${t.arr.map(d => `<div class="bar-group"><div class="bars"><div class="bar in" style="height:${Math.max(d.pm, 3)}%"></div><div class="bar out" style="height:${Math.max(d.pk, 3)}%"></div></div><div style="font-size:10px;color:var(--muted)">${d.label}</div></div>`).join('')}</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Tabel Bulanan</div>
+            <table class="tbl"><tr><th>Bulan</th><th>Masuk</th><th>Keluar</th><th>Selisih</th></tr>
+              ${t.arr.map(d => `<tr><td>${d.ym}</td><td class="in">${rp(d.masuk)}</td><td class="out">${rp(d.keluar)}</td><td>${rp(d.selisih)}</td></tr>`).join('')}
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderRincian() {
+      const q = S.search.trim().toLowerCase();
+      const list = [...S.trx].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).filter(t => {
+        if (q && !(t.keterangan + ' ' + t.kategori + ' ' + t.tanggal).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      $('appBody').innerHTML = `
+        <div class="hero" style="padding-bottom:42px">
+          <div class="hero-top"><button class="qa-item" onclick="go('home')" style="flex-direction:row"><span>← Beranda</span></button><span style="font-size:12px">Buku Kas Publik</span></div>
+          <div class="balance-label">Rincian Semua Transaksi</div>
+          <div style="font-size:20px;font-weight:800;margin-top:4px">${list.length} Transaksi</div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <input placeholder="Cari keterangan / kategori..." value="${esc(S.search)}" oninput="S.search=this.value;renderRincian()">
+          </div>
+          ${list.length ? list.map(t => {
+            const isIn = t.jenis.toLowerCase() === 'pemasukan';
+            return `<div class="trx-card">
+              <div class="trx-body"><div class="trx-title">${esc(t.keterangan)}</div><div class="trx-sub">${esc(t.kategori)} · ${fmtTgl(t.tanggal)} · oleh ${esc(t.oleh)}</div></div>
+              <div class="trx-amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${rp(t.jumlah)}</div>
+            </div>`;
+          }).join('') : '<div class="empty-box">Tidak ada transaksi.</div>'}
+        </div>`;
+    }
+
+    function renderAdmin() {
+      if (!S.user) {
+        $('appBody').innerHTML = `
+          <div class="hero" style="padding-bottom:42px">
+            <div class="hero-top"><button class="qa-item" onclick="go('home')" style="flex-direction:row"><span>← Beranda</span></button><span style="font-size:12px">Panel Bendahara</span></div>
+            <div style="font-size:20px;font-weight:800;margin-top:4px">Portal Admin</div>
+          </div>
+          <div class="content">
+            <div class="card">
+              <div class="card-title">Masuk Pengelola</div>
+              <form onsubmit="return doLogin(event)">
+                <div class="field"><label>Username</label><input id="logUser" required></div>
+                <div class="field"><label>Password</label><input id="logPass" type="password" required></div>
+                <button class="btn" type="submit" id="btnLogin">Masuk</button>
+              </form>
+              <div class="status" id="logStatus"></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const isAdmin = S.user.role === 'admin';
+      const listTrx = [...S.trx].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+      $('appBody').innerHTML = `
+        <div class="hero" style="padding-bottom:42px">
+          <div class="hero-top"><button class="qa-item" onclick="go('home')" style="flex-direction:row"><span>← Beranda</span></button><span style="font-size:12px">${esc(S.user.nama)} (${esc(S.user.role)})</span></div>
+          <div style="font-size:20px;font-weight:800;margin-top:4px">Panel Pengelola</div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <div class="card-title">Menu Utama</div>
+            <button class="btn" onclick="bukaModalTrx()">＋ Tambah Transaksi</button>
+            ${isAdmin ? `<button class="btn" style="background:#eef2fb;color:#163a7a" onclick="bukaTabAdmin('pengaturan')">⚙️ Pengaturan Masjid & Rekening</button>` : ''}
+            ${isAdmin ? `<button class="btn" style="background:#eef2fb;color:#163a7a" onclick="bukaTabAdmin('pengguna')">👥 Kelola Pengguna</button>` : ''}
+            <button class="btn btn-danger" onclick="doLogout()">Keluar (Logout)</button>
+          </div>
+
+          ${isAdmin && S.adminSub === 'pengaturan' ? renderSubPengaturan() : ''}
+          ${isAdmin && S.adminSub === 'pengguna' ? renderSubPengguna() : ''}
+
+          <div class="card">
+            <div class="card-title">Hapus / Riwayat Transaksi (${listTrx.length})</div>
+            ${listTrx.slice(0, 25).map(t => {
+              const isIn = t.jenis.toLowerCase() === 'pemasukan';
+              return `<div class="row">
+                <div style="min-width:0">
+                  <strong>${esc(t.keterangan)}</strong><br><small style="color:var(--muted)">${esc(t.kategori)} · ${fmtTgl(t.tanggal)}</small>
+                </div>
+                <div style="text-align:right;flex-shrink:0">
+                  <strong class="${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${rp(t.jumlah)}</strong><br>
+                  <button class="btn btn-danger btn-small" onclick="hapusTrx(${t.rowIndex})">Hapus</button>
+                </div>
+              </div>`;
+            }).join('') || '<div class="empty-box">Belum ada transaksi.</div>'}
+          </div>
+        </div>`;
+    }
+
+    function bukaTabAdmin(sub) {
+      S.adminSub = S.adminSub === sub ? null : sub;
+      renderAdmin();
+    }
+
+    function renderSubPengaturan() {
+      const p = S.peng;
+      return `<div class="card">
+        <div class="card-title">Pengaturan Masjid & Rekening</div>
+        <form onsubmit="return simpanPengaturan(event)">
+          <div class="field"><label>Nama Masjid</label><input id="setNama" value="${esc(p.namaMasjid || '')}" required></div>
+          <div class="field"><label>Nama Bank</label><input id="setBank" value="${esc(p.namaBank || '')}"></div>
+          <div class="field"><label>Nomor Rekening</label><input id="setRek" value="${esc(p.noRekening || '')}"></div>
+          <div class="field"><label>Atas Nama</label><input id="setAtas" value="${esc(p.atasNama || '')}"></div>
+          <div class="field"><label>Kategori Pemasukan (pisah koma)</label><input id="setKM" value="${esc((p.katMasuk || []).join(', '))}"></div>
+          <div class="field"><label>Kategori Pengeluaran (pisah koma)</label><input id="setKK" value="${esc((p.katKeluar || []).join(', '))}"></div>
+          <button class="btn" type="submit">Simpan Pengaturan</button>
+        </form>
+      </div>`;
+    }
+
+    function renderSubPengguna() {
+      return `<div class="card">
+        <div class="card-title">Kelola Pengguna</div>
+        <form onsubmit="return tambahPengguna(event)">
+          <div class="field"><label>Username</label><input id="uUser" required></div>
+          <div class="field"><label>Nama</label><input id="uNama" required></div>
+          <div class="field"><label>Password</label><input id="uPass" type="password" required></div>
+          <div class="field"><label>Role</label><select id="uRole"><option value="bendahara">Bendahara</option><option value="admin">Admin</option></select></div>
+          <button class="btn" type="submit">Tambah Pengguna</button>
+        </form>
+        <div style="margin-top:14px">
+          ${S.users.map(u => `<div class="row">
+            <div><strong>${esc(u.username)}</strong> — ${esc(u.nama)}<br><small style="color:var(--muted)">${esc(u.role)} · ${u.aktif ? 'Aktif' : 'Nonaktif'}</small></div>
+            <button class="btn btn-danger btn-small" onclick="hapusPengguna('${esc(u.username)}')">Hapus</button>
+          </div>`).join('') || '<div class="empty-box">Belum ada pengguna.</div>'}
+        </div>
+      </div>`;
+    }
+
+    // ============ ACTIONS ============
+    async function doLogin(e) {
+      e.preventDefault();
+      const btn = $('btnLogin'), st = $('logStatus');
+      btn.disabled = true; st.textContent = '';
+      toast('Memverifikasi akun...', 'load');
+      try {
+        const res = await rpc('apiLogin', $('logUser').value.trim(), $('logPass').value);
+        S.token = res.token; S.user = res.user; S.users = res.pengguna || [];
+        sessionStorage.setItem('kas_token', S.token);
+        saveCache();
+        toast('Berhasil masuk', 'ok');
+        render();
+      } catch (err) {
+        st.textContent = '✗ ' + err.message; st.className = 'status err';
+        toast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function doLogout() {
+      toast('Keluar...', 'load');
+      try { await rpc('apiLogout', S.token); } catch (e) {}
+      S.token = ''; S.user = null; S.users = [];
+      sessionStorage.removeItem('kas_token');
+      saveCache();
+      toast('Anda sudah keluar', 'ok');
+      render();
+    }
+
+    async function simpanPengaturan(e) {
+      e.preventDefault();
+      toast('Menyimpan pengaturan...', 'load');
+      try {
+        S.peng = await rpc('apiSimpanPengaturan', S.token, {
+          namaMasjid: $('setNama').value.trim(),
+          namaBank: $('setBank').value.trim(),
+          noRekening: $('setRek').value.trim(),
+          atasNama: $('setAtas').value.trim(),
+          katMasuk: $('setKM').value.trim(),
+          katKeluar: $('setKK').value.trim()
+        });
+        saveCache();
+        toast('Pengaturan disimpan', 'ok');
+        renderAdmin();
+      } catch (err) { toast(err.message, 'err'); }
+      return false;
+    }
+
+    async function tambahPengguna(e) {
+      e.preventDefault();
+      toast('Menambah pengguna...', 'load');
+      try {
+        S.users = await rpc('apiTambahPengguna', S.token, {
+          username: $('uUser').value.trim(),
+          nama: $('uNama').value.trim(),
+          password: $('uPass').value,
+          role: $('uRole').value
+        });
+        saveCache();
+        toast('Pengguna ditambahkan', 'ok');
+        renderAdmin();
+      } catch (err) { toast(err.message, 'err'); }
+      return false;
+    }
+
+    async function hapusPengguna(username) {
+      if (!confirm('Hapus pengguna ' + username + '?')) return;
+      toast('Menghapus pengguna...', 'load');
+      try {
+        S.users = await rpc('apiHapusPengguna', S.token, username);
+        saveCache();
+        toast('Pengguna dihapus', 'ok');
+        renderAdmin();
+      } catch (err) { toast(err.message, 'err'); }
+    }
+
+    async function hapusTrx(rowIndex) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      toast('Menghapus transaksi...', 'load');
+      try {
+        S.trx = await rpc('apiHapusTransaksi', S.token, rowIndex);
+        saveCache();
+        toast('Transaksi dihapus', 'ok');
+        render();
+      } catch (err) { toast(err.message, 'err'); }
+    }
+
+    // ============ MODAL TRANSAKSI ============
+    function bukaModalTrx() {
+      if (!S.user) {
+        go('admin');
+        toast('Silakan login terlebih dahulu untuk menambah transaksi', 'err');
+        return;
+      }
+      const km = S.peng.katMasuk || [];
+      const kk = S.peng.katKeluar || [];
+      const wrap = document.createElement('div');
+      wrap.id = 'modalWrap';
+      wrap.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,60,.55);z-index:9998;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)';
+      wrap.innerHTML = `
+        <div style="background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:18px 18px 26px;max-height:90vh;overflow-y:auto">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <strong style="font-size:16px">Tambah Transaksi Baru</strong>
+            <button onclick="document.getElementById('modalWrap').remove()" style="border:0;background:#eef2f8;border-radius:10px;padding:6px 10px;cursor:pointer">✕</button>
+          </div>
+          <form onsubmit="return simpanTrxBersih(event)">
+            <div class="field"><label>Tanggal</label><input type="date" id="mTgl" value="${new Date().toISOString().slice(0,10)}" required></div>
+            <div class="field"><label>Jenis</label>
+              <select id="mJenis" onchange="isiKategoriModal()">
+                <option value="Pemasukan">Pemasukan</option>
+                <option value="Pengeluaran">Pengeluaran</option>
+              </select>
+            </div>
+            <div class="field"><label>Kategori</label><select id="mKat"></select></div>
+            <div class="field"><label>Keterangan</label><input id="mKet" placeholder="Contoh: Infak Jumat" required></div>
+            <div class="field"><label>Jumlah (Rp)</label><input id="mJml" type="text" inputmode="numeric" placeholder="250000" required></div>
+            <button class="btn" type="submit" id="btnSimpanTrx">Simpan Transaksi</button>
+          </form>
+        </div>`;
+      document.body.appendChild(wrap);
+      window._katM = km; window._katK = kk;
+      isiKategoriModal();
+    }
+
+    function isiKategoriModal() {
+      const jenis = $('mJenis').value;
+      const list = jenis === 'Pemasukan' ? (window._katM || []) : (window._katK || []);
+      $('mKat').innerHTML = list.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+    }
+
+    async function simpanTrxBersih(e) {
+      e.preventDefault();
+      const jml = Number(String($('mJml').value).replace(/[^\d]/g, ''));
+      if (!jml || jml <= 0) { toast('Jumlah harus lebih dari 0', 'err'); return false; }
+      const btn = $('btnSimpanTrx'); btn.disabled = true;
+      toast('Menyimpan transaksi...', 'load');
+      try {
+        S.trx = await rpc('apiSimpanTransaksi', S.token, {
+          tanggal: $('mTgl').value,
+          jenis: $('mJenis').value,
+          kategori: $('mKat').value,
+          keterangan: $('mKet').value.trim(),
+          jumlah: jml
+        });
+        saveCache();
+        $('modalWrap').remove();
+        toast('Transaksi berhasil disimpan', 'ok');
+        render();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+      return false;
+    }
+
+    boot();
+  </script>
+</body>
 </html>
