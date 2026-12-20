@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buku Kas Publik</title>
+  <script src="config.js"></script>
+  <style>
+    :root { --navy:#163a7a; --bg:#f7f8fc; --ink:#162033; --muted:#7c879b; --green:#16a34a; --red:#e11d48; --line:#eef1f7; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;background:#eef1f8;color:var(--ink);padding-bottom:84px}
+    .phone{max-width:430px;margin:0 auto;min-height:100vh;background:#f7f8fc}
+    .top-blue{background:linear-gradient(155deg,#14336e,#1d4b99);color:#fff;padding:18px 18px 38px;border-bottom-left-radius:26px;border-bottom-right-radius:26px}
+    .back-link{color:#fff;text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:10px}
+    .content{padding:0 14px;margin-top:-24px}
+    .card{background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+    .search-box{display:flex;gap:8px;margin-bottom:12px}
+    .search-box input,.search-box select{padding:10px 12px;border-radius:12px;border:1px solid #dde3ee;font-size:13px;background:#f9fafd;flex:1}
+    .trx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f4fa}
+    .trx-title{font-size:13px;font-weight:700}
+    .trx-meta{font-size:11px;color:var(--muted)}
+    .trx-amt{font-size:13px;font-weight:800;white-space:nowrap}
+    .in{color:var(--green)} .out{color:var(--red)}
+    .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #e8ecf4;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 6px 10px;z-index:99}
+    .nav-item{text-decoration:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600}
+    .nav-item.active{color:var(--navy)}
+    .nav-item svg{width:21px;height:21px}
+    .nav-plus{width:42px;height:42px;border-radius:14px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin:-14px auto 0}
+    .nav-plus svg{width:22px;height:22px}
+    #loader{position:fixed;inset:0;background:rgba(243,245,251,.92);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:10px}
+    .spinner{width:34px;height:34px;border:3.5px solid #e2e8f0;border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .err-box{color:#b91c1c;font-size:13px;text-align:center;padding:20px;font-weight:600}
+  </style>
+</head>
+<body>
+  <div id="loader"><div class="spinner"></div><div style="font-size:12px;color:#163a7a;font-weight:600">Memuat rincian...</div></div>
+  <div class="phone" id="app" style="display:none">
+    <div class="top-blue">
+      <div style="margin-bottom:10px"><a class="back-link" href="home.html">← Beranda</a></div>
+      <h1>Rincian Semua Transaksi</h1>
+      <p id="subMasjid"></p>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="search-box">
+          <input type="text" id="search" placeholder="Cari..." oninput="filter()">
+          <select id="filterJenis" onchange="filter()">
+            <option value="all">Semua</option>
+            <option value="pemasukan">Pemasukan</option>
+            <option value="pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <a class="nav-item" href="home.html">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="detail.html">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3M4 11h16M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Detail</span>
+    </a>
+    <a href="admin.html">
+      <div class="nav-plus"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg></div>
+    </a>
+    <a class="nav-item" href="laporan.html">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-6m4 6V7m4 10v-3M5 20h14a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+      <span>Laporan</span>
+    </a>
+    <a class="nav-item active" href="rincian.html">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Rincian</span>
+    </a>
+  </nav>
+  <script>
+    function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
+    function filter(){
+      const q = document.getElementById('search').value.toLowerCase();
+      const j = document.getElementById('filterJenis').value;
+      document.querySelectorAll('#list .trx').forEach(el=>{
+        el.style.display = (el.dataset.teks.includes(q) && (j==='all' || el.dataset.j===j)) ? 'flex' : 'none';
+      });
+    }
+    const loader = document.getElementById('loader');
+    const app = document.getElementById('app');
+    function tampilError(msg){ loader.innerHTML = '<div class="err-box">Gagal memuat.<br><br>'+msg+'</div>'; }
+    if (!window.KAS_API_URL || window.KAS_API_URL.indexOf('GantiDengan') !== -1) {
+      tampilError('URL API di config.js belum diisi.');
+    } else {
+      fetch(window.KAS_API_URL + '?action=init').then(r=>r.json()).then(res=>{
+        if(!res.ok){ tampilError(res.error); return; }
+        loader.style.display='none';
+        app.style.display='block';
+        document.getElementById('subMasjid').textContent = res.peng.namaMasjid;
+        const wadah = document.getElementById('list');
+        if(!res.riwayat.length){ wadah.innerHTML='<div style="text-align:center;color:#888;padding:12px">Belum ada transaksi.</div>'; return; }
+        res.riwayat.forEach(t=>{
+          const isIn = t.jenis.toLowerCase()==='pemasukan';
+          wadah.innerHTML += `<div class="trx" data-j="${t.jenis.toLowerCase()}" data-teks="${(t.keterangan+' '+t.kategori+' '+t.tanggal).toLowerCase()}">
+            <div><div class="trx-title">${t.keterangan}</div><div class="trx-meta">${t.kategori} · ${t.tanggal} · oleh ${t.oleh}</div></div>
+            <div class="trx-amt ${isIn?'in':'out'}">${(isIn?'+':'-')} ${rp(t.jumlah)}</div>
+          </div>`;
+        });
+      }).catch(err => tampilError(err.toString()));
+    }
+  </script>
+</body>
+</html>
