@@ -36,17 +36,13 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ============================================================
-       LOGIN / SPLASH (mobile: full masjid, desktop: split screen)
-       ============================================================ */
+    /* LOGIN / SPLASH */
     .login-screen {
       min-height: 100vh; display: flex; flex-direction: column;
       background: linear-gradient(180deg, rgba(15,61,62,.15), rgba(15,61,62,.92)),
         url('https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
     }
-    .login-hero {
-      padding: 46px 24px 34px; text-align: center; color: #fff;
-    }
+    .login-hero { padding: 46px 24px 34px; text-align: center; color: #fff; }
     .login-hero .logo-wrap {
       width: 74px; height: 74px; margin: 0 auto 12px; border-radius: 20px;
       background: #fff; padding: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
@@ -61,24 +57,18 @@
     }
     .login-card {
       background: #fff; border-radius: 28px 28px 0 0; margin-top: auto;
-      padding: 26px 22px 30px; box-shadow: 0 -8px 30px rgba(0,0,0,.2);
-      width: 100%;
+      padding: 26px 22px 30px; box-shadow: 0 -8px 30px rgba(0,0,0,.2); width: 100%;
     }
     .login-card h2 { font-size: 19px; text-align: center; }
     .login-card .sub { text-align: center; font-size: 12.5px; color: var(--muted); margin: 4px 0 20px; }
-    .input-icon {
-      position: relative; margin-bottom: 14px;
-    }
+    .input-icon { position: relative; margin-bottom: 14px; }
     .input-icon input {
       width: 100%; padding: 13px 14px 13px 42px; border-radius: 12px;
       border: 1px solid var(--line); font-size: 14px; background: #f8fafc;
       transition: border-color .2s, box-shadow .2s;
     }
     .input-icon input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(18,135,111,.15); background: #fff; }
-    .input-icon svg {
-      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-      width: 18px; height: 18px; color: var(--muted);
-    }
+    .input-icon svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); }
     .btn-primary-lg {
       width: 100%; padding: 14px; border-radius: 12px; border: none;
       background: linear-gradient(135deg, #0f3d3e, #168a74); color: #fff;
@@ -90,29 +80,16 @@
     .login-foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 18px; }
 
     @media (min-width: 900px) {
-      .login-screen {
-        flex-direction: row; align-items: stretch; justify-content: center;
-        padding: 0;
-      }
-      .login-hero {
-        flex: 1.1; display: flex; flex-direction: column; justify-content: center;
-        align-items: center; padding: 60px; text-align: center;
-      }
+      .login-screen { flex-direction: row; align-items: stretch; justify-content: center; }
+      .login-hero { flex: 1.1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px; text-align: center; }
       .login-hero h1 { font-size: 34px; }
-      .login-card {
-        flex: .9; max-width: 480px; margin: auto; border-radius: 0;
-        display: flex; flex-direction: column; justify-content: center;
-        padding: 56px; border-radius: 24px 0 0 24px;
-      }
+      .login-card { flex: .9; max-width: 480px; margin: auto; display: flex; flex-direction: column; justify-content: center; padding: 56px; border-radius: 24px 0 0 24px; }
     }
 
-    /* ============================================================
-       MAIN APP SHELL
-       ============================================================ */
+    /* MAIN APP SHELL */
     .app { display: none; min-height: 100vh; }
     .app.active { display: flex; }
 
-    /* Sidebar Desktop */
     .sidebar {
       width: 244px; background: linear-gradient(180deg, #0b2f36, #0f3d3e);
       color: #fff; position: fixed; top: 0; bottom: 0; left: 0; z-index: 30;
@@ -141,14 +118,9 @@
     }
     .sb-logout:hover { background: rgba(225,29,72,.3); color: #fff; }
 
-    /* Main Content */
-    .main { flex: 1; margin-left: 244px; padding: 22px 28px 48px; width: calc(100% - 244px); max-width: 1440px; }
+    .main { flex: 1; margin-left: 244px; padding: 22px 28px 48px; width: calc(100% - 244px); max-width: 1440px; overflow-x: hidden; }
 
-    /* Topbar */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 22px; gap: 12px; flex-wrap: wrap;
-    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 12px; flex-wrap: wrap; }
     .topbar-left h2 { font-size: 21px; font-weight: 800; color: #0f2a2e; }
     .topbar-left small { font-size: 12.5px; color: var(--muted); }
     .topbar-right { display: flex; align-items: center; gap: 10px; }
@@ -172,7 +144,6 @@
       display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
     }
 
-    /* Mobile Header */
     .mobile-top {
       display: none; background: linear-gradient(135deg, #0c3557, #164e8c);
       color: #fff; padding: 14px 16px 16px; border-radius: 0 0 22px 22px;
@@ -190,9 +161,6 @@
       border: 1.5px solid rgba(255,255,255,.45);
     }
 
-    /* ============================================================
-       CARDS & DASHBOARD
-       ============================================================ */
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
     .stat-card {
       background: #fff; border-radius: var(--radius); padding: 18px; border: 1px solid var(--line);
@@ -217,7 +185,6 @@
     .stat-card.out-card { background: #fff1f2; border-color: #fecdd3; }
     .stat-card.out-card .val { color: #be123c; }
 
-    /* Rekening Card */
     .rek-card {
       background: linear-gradient(135deg, #0f3d3e, #164e8c); color: #fff;
       border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
@@ -234,10 +201,10 @@
     .rek-owner { font-size: 12px; opacity: .88; }
     .rek-bot { display: flex; justify-content: space-between; margin-top: 16px; font-size: 11px; opacity: .82; }
 
-    /* Chart 6 Bulan */
     .panel {
       background: #fff; border-radius: var(--radius); padding: 20px;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 20px;
+      overflow-x: hidden;
     }
     .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .panel-head h3 { font-size: 15px; font-weight: 800; }
@@ -249,20 +216,34 @@
     .bar.out { background: #f43f5e; }
     .bar-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
 
-    /* Dashboard Grid */
     .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
 
-    /* ============================================================
-       TABLES & TRANSACTIONS
-       ============================================================ */
+    /* FILTERS */
     .filters {
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      width: 100%;
     }
-    .filters input, .filters select {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
-      font-size: 13px; background: #f8fafc;
+    .filters input,
+    .filters select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      background: #f8fafc;
+      color: var(--ink);
     }
-    .filters input:focus, .filters select:focus { outline: none; border-color: var(--teal); background: #fff; }
+    .filters input:focus,
+    .filters select:focus {
+      outline: none;
+      border-color: var(--teal);
+      background: #fff;
+    }
 
     .table-wrap { overflow-x: auto; }
     table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -289,7 +270,6 @@
     .act-btn.edit { background: #fef3c7; color: #b45309; }
     .act-btn.del { background: #fee2e2; color: #b91c1c; }
 
-    /* Mobile Transaction Cards (gambar 1) */
     .mob-trx-list { display: none; }
     .mob-trx-card {
       background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px;
@@ -316,9 +296,6 @@
     .mob-trx-acts .b-edit { background: #f59e0b; color: #fff; }
     .mob-trx-acts .b-del { background: #ef4444; color: #fff; }
 
-    /* ============================================================
-       LAPORAN & PDF
-       ============================================================ */
     .rep-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
     .rep-mini {
       background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px;
@@ -330,9 +307,6 @@
     .rep-mini.in strong { color: #15803d; }
     .rep-mini.out strong { color: #be123c; }
 
-    /* ============================================================
-       MODAL
-       ============================================================ */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(3px);
       display: flex; align-items: center; justify-content: center; z-index: 200; padding: 18px;
@@ -365,10 +339,8 @@
     .btn-cancel { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
     .btn-save { padding: 10px 18px; border-radius: 10px; border: none; background: #0f3d3e; color: #fff; font-weight: 700; cursor: pointer; }
 
-    /* Bottom Nav Mobile */
     .bottom-nav { display: none; }
 
-    /* Toast */
     #toast {
       position: fixed; top: 18px; left: 50%; transform: translate(-50%, -140%);
       background: #0f3d3e; color: #fff; padding: 11px 18px; border-radius: 11px;
@@ -379,9 +351,7 @@
     #toast.ok { background: #15803d; }
     #toast.err { background: #b91c1c; }
 
-    /* ============================================================
-       RESPONSIVE: TABLET & MOBILE (Gambar 1)
-       ============================================================ */
+    /* TABLET & MOBILE */
     @media (max-width: 1100px) {
       .stats-grid { grid-template-columns: 1fr 1fr; }
       .dash-grid { grid-template-columns: 1fr; }
@@ -391,7 +361,16 @@
     @media (max-width: 900px) {
       .sidebar { display: none; }
       .app.active { display: block; }
-      .main { margin-left: 0; width: 100%; max-width: 480px; margin-inline: auto; padding: 16px 14px 92px; background: #f1f5f9; min-height: 100vh; }
+      .main {
+        margin-left: 0;
+        width: 100%;
+        max-width: 480px;
+        margin-inline: auto;
+        padding: 16px 14px 92px;
+        background: #f1f5f9;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
       .topbar { display: none; }
       .mobile-top { display: block; }
 
@@ -400,10 +379,22 @@
       .stat-card.balance .val { font-size: 27px; }
       .stat-card .val { font-size: 17px; }
 
-      .filters { grid-template-columns: 1fr 1fr; }
+      /* Perbaikan filter mobile: satu kolom penuh agar tidak melewati layar */
+      .filters {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .filters input,
+      .filters select {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
       .table-wrap { display: none; }
       .mob-trx-list { display: block; }
-      .panel { padding: 16px; border-radius: 16px; }
+      .panel { padding: 16px; border-radius: 16px; overflow-x: hidden; }
 
       .rep-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
       .fgrid { grid-template-columns: 1fr; }
@@ -428,9 +419,7 @@
 </head>
 <body>
 
-  <!-- ============================================================
-       LOGIN / SPLASH SCREEN
-       ============================================================ -->
+  <!-- LOGIN SCREEN -->
   <div class="login-screen" id="loginScreen">
     <div class="login-hero">
       <div class="logo-wrap">
@@ -460,11 +449,8 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       MAIN APPLICATION (Desktop & Mobile)
-       ============================================================ -->
+  <!-- MAIN APP -->
   <div class="app" id="appShell">
-    <!-- Sidebar Desktop -->
     <aside class="sidebar">
       <div class="sb-brand">
         <div class="logo"><img src="https://lh3.googleusercontent.com/d/1fUZgh_MPbgCqhmNzrhkeQHEZX77GcRgw" alt="Logo"></div>
@@ -482,9 +468,7 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main">
-      <!-- Mobile Header -->
       <div class="mobile-top">
         <div class="mobile-top-row">
           <div class="mobile-brand">
@@ -498,7 +482,6 @@
         </div>
       </div>
 
-      <!-- Desktop Topbar -->
       <div class="topbar" id="desktopTopbar">
         <div class="topbar-left">
           <h2 id="topTitle">Dashboard</h2>
@@ -507,18 +490,12 @@
         <div class="topbar-right" id="topActions"></div>
       </div>
 
-      <!-- Dynamic Content -->
       <div id="content"></div>
     </main>
   </div>
 
-  <!-- Mobile Bottom Nav -->
   <nav class="bottom-nav" id="bottomNav"></nav>
-
-  <!-- Modal Root -->
   <div id="modalRoot"></div>
-
-  <!-- Toast -->
   <div id="toast"></div>
 
   <script>
@@ -563,7 +540,6 @@
       return j.data;
     }
 
-    // ===== INIT =====
     async function boot() {
       try {
         const data = await rpc('apiBoot', S.token);
@@ -572,7 +548,6 @@
         S.trx = Array.isArray(data.transaksi) ? data.transaksi : [];
         S.users = data.pengguna || [];
 
-        // Update identitas masjid
         if (S.peng.namaMasjid) {
           $('sbMasjid').textContent = S.peng.namaMasjid.toUpperCase();
           $('mobMasjid').textContent = S.peng.namaMasjid;
@@ -596,7 +571,6 @@
       }
     }
 
-    // ===== NAVIGATION =====
     function renderNav() {
       const items = [
         ['dashboard', 'Dashboard', '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>'],
@@ -642,7 +616,6 @@
       $('topTitle').textContent = t;
       $('topSub').textContent = s;
 
-      // Top action buttons (desktop)
       if (S.tab === 'dashboard' || S.tab === 'transaksi') {
         $('topActions').innerHTML = `
           <button class="btn-add-in" onclick="openFormTransaksi(null,'Pemasukan')">＋ Tambah Pemasukan</button>
@@ -662,7 +635,6 @@
       else if (S.tab === 'profil') renderProfil();
     }
 
-    // ===== PERHITUNGAN =====
     function hitungBulan(ym) {
       const prefix = ym + '-';
       let masuk = 0, keluar = 0, saldoAwal = 0;
@@ -697,7 +669,6 @@
       return arr;
     }
 
-    // ===== DASHBOARD =====
     function renderDashboard() {
       const blnIni = new Date().toISOString().slice(0, 7);
       const r = hitungBulan(blnIni);
@@ -777,7 +748,6 @@
       `;
     }
 
-    // ===== TRANSAKSI =====
     function getFiltered() {
       let list = [...S.trx];
       if (S.filterJenis !== 'all') list = list.filter(t => t.jenis === S.filterJenis);
@@ -880,7 +850,6 @@
       `;
     }
 
-    // ===== LAPORAN =====
     function renderLaporan() {
       const bln = S.laporanBulan.slice(5);
       const thn = S.laporanTahun;
@@ -890,18 +859,18 @@
 
       $('content').innerHTML = `
         <div class="panel" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <select style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px"
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%">
+            <select style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;flex:1;min-width:0"
               onchange="S.laporanBulan='${thn}-'+this.value;renderLaporan()">
               ${BLN.map((b, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${Number(bln) === i + 1 ? 'selected' : ''}>${b}</option>`).join('')}
             </select>
-            <select style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px"
+            <select style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;flex:1;min-width:0"
               onchange="S.laporanTahun=this.value;renderLaporan()">
               ${[2024, 2025, 2026, 2027].map(y => `<option value="${y}" ${thn == y ? 'selected' : ''}>${y}</option>`).join('')}
             </select>
             <button class="btn-primary-lg" style="width:auto;padding:10px 16px;font-size:13px" onclick="renderLaporan()">Lihat Laporan</button>
           </div>
-          <button class="btn-primary-lg" style="width:auto;padding:10px 18px;font-size:13px" onclick="unduhPdfBulanan('${ym}')">
+          <button class="btn-primary-lg" style="width:100%;padding:10px 18px;font-size:13px" onclick="unduhPdfBulanan('${ym}')">
             ⬇ Unduh Laporan PDF
           </button>
         </div>
@@ -948,7 +917,6 @@
       }
     }
 
-    // ===== KELOLA PENGGUNA =====
     function renderPengguna() {
       if (!S.user || S.user.role !== 'admin') {
         $('content').innerHTML = '<div class="panel" style="text-align:center;padding:40px;color:var(--muted)">Hanya admin yang dapat mengelola pengguna.</div>';
@@ -980,7 +948,6 @@
         </div>`;
     }
 
-    // ===== PENGATURAN =====
     function renderPengaturan() {
       if (!S.user || S.user.role !== 'admin') {
         $('content').innerHTML = '<div class="panel" style="text-align:center;padding:40px;color:var(--muted)">Hanya admin yang dapat mengubah pengaturan.</div>';
@@ -1006,7 +973,6 @@
         </div>`;
     }
 
-    // ===== PROFIL =====
     function renderProfil() {
       const u = S.user || {};
       $('content').innerHTML = `
@@ -1029,7 +995,6 @@
         </div>`;
     }
 
-    // ===== MODAL TRANSAKSI (Desktop 2 kolom, Mobile full sheet) =====
     function openFormTransaksi(id, defaultJenis) {
       const t = id ? S.trx.find(x => x.id === id) : null;
       S.editId = id || null;
@@ -1154,7 +1119,6 @@
       }
     }
 
-    // ===== PENGGUNA MODAL =====
     function openFormPengguna(username) {
       const u = username ? S.users.find(x => x.username === username) : null;
       $('modalRoot').innerHTML = `
@@ -1244,7 +1208,6 @@
       }
     }
 
-    // ===== LOGIN / LOGOUT =====
     async function doLogin(e) {
       e.preventDefault();
       const btn = $('btnLogin'), st = $('loginStatus');
