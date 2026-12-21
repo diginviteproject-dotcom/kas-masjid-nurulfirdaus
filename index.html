@@ -118,6 +118,7 @@
     const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     const BLN_FULL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const CACHE_KEY = 'kas_masjid_cache_v3';
 
     const S = {
       token: sessionStorage.getItem('kas_token') || '',
@@ -130,8 +131,7 @@
       search: '',
       bulan: '',
       adminSub: null,
-      editTrxId: null,
-      cacheKey: 'kas_masjid_cache_v2'
+      editTrxId: null
     };
 
     let toastTimer = null;
@@ -144,11 +144,15 @@
     }
 
     async function rpc(fn, ...args) {
-      if (!API || API.indexOf('GantiDengan') !== -1) throw new Error('URL API di config.js belum diisi.');
+      if (!API || API.indexOf('GantiDengan') !== -1) {
+        throw new Error('URL API di config.js belum diisi.');
+      }
       let res;
       try {
         res = await fetch(API, { method: 'POST', body: JSON.stringify({ fn, args }) });
-      } catch (e) { throw new Error('Tidak dapat terhubung ke server.'); }
+      } catch (e) {
+        throw new Error('Tidak dapat terhubung ke server.');
+      }
       let j;
       try { j = await res.json(); } catch (e) { throw new Error('Respons server tidak valid.'); }
       if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan server');
@@ -157,15 +161,22 @@
 
     function saveCache() {
       try {
-        const safe = { peng: S.peng, trx: S.trx, t: Date.now() }; // Jangan simpan data pengguna/password di cache publik
-        localStorage.setItem(S.cacheKey, JSON.stringify(safe));
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          peng: S.peng,
+          trx: S.trx,
+          t: Date.now()
+        }));
       } catch (e) {}
     }
+
     function loadCache() {
       try {
-        const c = JSON.parse(localStorage.getItem(S.cacheKey) || 'null');
-        if (c && c.peng && Array.isArray(c.trx)) {
-          S.peng = c.peng; S.trx = c.trx;
+        localStorage.removeItem('kas_masjid_cache_v1');
+        localStorage.removeItem('kas_masjid_cache_v2');
+        const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (c && c.peng && Array.isArray(c.trx) && c.trx.length > 0) {
+          S.peng = c.peng;
+          S.trx = c.trx;
           if (!S.bulan && S.trx.length) S.bulan = S.trx[0].tanggal.slice(0, 7);
           return true;
         }
@@ -174,22 +185,23 @@
     }
 
     async function boot() {
-      if (!loadCache()) $('appBody').innerHTML = '<div class="loading-box"><div class="spinner"></div>Memuat data kas...</div>';
-      else render();
+      $('appBody').innerHTML = '<div class="loading-box"><div class="spinner"></div>Memuat data kas...</div>';
       try {
         const data = await rpc('apiBoot', S.token);
         S.peng = data.peng || {};
         S.user = data.user || null;
-        S.trx = data.transaksi || [];
+        S.trx = Array.isArray(data.transaksi) ? data.transaksi : [];
         S.users = data.pengguna || [];
-        if (!S.bulan && S.trx.length) S.bulan = S.trx[0].tanggal.slice(0, 7);
-        if (!S.bulan) S.bulan = new Date().toISOString().slice(0, 7);
+        if (!S.bulan || !allMonths().includes(S.bulan)) S.bulan = allMonths()[0];
         saveCache();
         render();
       } catch (e) {
-        if (!S.peng.namaMasjid) {
+        if (loadCache()) {
+          render();
+          toast(e.message, 'err');
+        } else {
           $('appBody').innerHTML = `<div class="content"><div class="empty-box" style="color:#b91c1c">${esc(e.message)}<br><br><button class="btn" onclick="boot()">Coba Lagi</button></div></div>`;
-        } else toast(e.message, 'err');
+        }
       }
     }
 
@@ -208,28 +220,44 @@
       const p = ymd.split('-');
       return Number(p[2]) + ' ' + BLN[Number(p[1]) - 1] + ' ' + p[0];
     }
+
     function hitungBulan(ym) {
       const prefix = ym + '-';
       let masuk = 0, keluar = 0;
       const katM = {}, katK = {};
       S.trx.forEach(t => {
-        const isIn = t.jenis.toLowerCase() === 'pemasukan';
+        const jenis = t.jenis.toLowerCase();
         if (t.tanggal.startsWith(prefix)) {
-          if (isIn) { masuk += t.jumlah; katM[t.kategori] = (katM[t.kategori] || 0) + t.jumlah; }
-          else if (t.jenis.toLowerCase() === 'pengeluaran') { keluar += t.jumlah; katK[t.kategori] = (katK[t.kategori] || 0) + t.jumlah; }
+          if (jenis === 'pemasukan') {
+            masuk += t.jumlah;
+            katM[t.kategori] = (katM[t.kategori] || 0) + t.jumlah;
+          } else if (jenis === 'pengeluaran') {
+            keluar += t.jumlah;
+            katK[t.kategori] = (katK[t.kategori] || 0) + t.jumlah;
+          }
         }
       });
       let saldoAwal = 0;
       S.trx.forEach(t => {
-        if (t.tanggal < prefix + '01') saldoAwal += (t.jenis.toLowerCase() === 'pemasukan' ? t.jumlah : -t.jumlah);
+        if (t.tanggal < prefix + '01') {
+          saldoAwal += (t.jenis.toLowerCase() === 'pemasukan' ? t.jumlah : -t.jumlah);
+        }
       });
-      const saldoTotal = S.trx.reduce((a, t) => a + (t.jenis.toLowerCase() === 'pemasukan' ? t.jumlah : -t.jumlah), 0);
+      const saldoTotal = S.trx.reduce((a, t) =>
+        a + (t.jenis.toLowerCase() === 'pemasukan' ? t.jumlah : -t.jumlah), 0);
+
       const totM = Object.values(katM).reduce((a, b) => a + b, 0) || 1;
       const totK = Object.values(katK).reduce((a, b) => a + b, 0) || 1;
-      const rincianMasuk = Object.keys(katM).map(k => ({ kategori: k, jumlah: katM[k], persen: Math.round(katM[k] / totM * 100) })).sort((a, b) => b.jumlah - a.jumlah);
-      const rincianKeluar = Object.keys(katK).map(k => ({ kategori: k, jumlah: katK[k], persen: Math.round(katK[k] / totK * 100) })).sort((a, b) => b.jumlah - a.jumlah);
+      const rincianMasuk = Object.keys(katM).map(k => ({
+        kategori: k, jumlah: katM[k], persen: Math.round(katM[k] / totM * 100)
+      })).sort((a, b) => b.jumlah - a.jumlah);
+      const rincianKeluar = Object.keys(katK).map(k => ({
+        kategori: k, jumlah: katK[k], persen: Math.round(katK[k] / totK * 100)
+      })).sort((a, b) => b.jumlah - a.jumlah);
+
       return { saldoAwal, pemasukan: masuk, pengeluaran: keluar, saldoAkhir: saldoAwal + masuk - keluar, saldoTotal, rincianMasuk, rincianKeluar };
     }
+
     function tren6() {
       const now = new Date();
       const arr = [];
@@ -240,7 +268,7 @@
         S.trx.forEach(t => {
           if (t.tanggal.startsWith(ym + '-')) {
             if (t.jenis.toLowerCase() === 'pemasukan') masuk += t.jumlah;
-            else keluar += t.jumlah;
+            else if (t.jenis.toLowerCase() === 'pengeluaran') keluar += t.jumlah;
           }
         });
         arr.push({ ym, label: BLN[d.getMonth()], masuk, keluar, selisih: masuk - keluar });
@@ -274,6 +302,7 @@
       if (S.tab === 'home') renderHome();
       else if (S.tab === 'detail') renderDetail();
       else if (S.tab === 'laporan') renderLaporan();
+      else if (S.tab === 'rincian') renderRincian();
       else if (S.tab === 'admin') renderAdmin();
     }
 
@@ -552,7 +581,9 @@
       try { await rpc('apiLogout', S.token); } catch (e) {}
       S.token = ''; S.user = null; S.users = []; S.adminSub = null;
       sessionStorage.removeItem('kas_token');
-      localStorage.removeItem(S.cacheKey);
+      localStorage.removeItem(CACHE_KEY);
+      localStorage.removeItem('kas_masjid_cache_v1');
+      localStorage.removeItem('kas_masjid_cache_v2');
       toast('Anda sudah keluar', 'ok');
       boot();
     }
