@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#163a7a">
   <title>Dashboard Kas Masjid Nurul Firdaus</title>
   <script src="config.js"></script>
@@ -14,11 +14,12 @@
       --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
     }
     * { box-sizing: border-box; margin:0; padding:0; }
+    html, body { overflow-x: hidden; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
       background: var(--bg); color: var(--ink); line-height:1.5; -webkit-font-smoothing:antialiased;
     }
-    .app { display:flex; min-height:100vh; }
+    .app { display:flex; min-height:100vh; width:100%; }
 
     /* SIDEBAR (desktop) */
     .sidebar {
@@ -43,8 +44,8 @@
     .sidebar-foot { padding:12px 20px; border-top:1px solid rgba(255,255,255,.1); font-size:11px; opacity:.7; }
 
     /* MAIN */
-    .main { flex:1; margin-left:260px; padding:24px 28px 40px; max-width:1400px; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+    .main { flex:1; margin-left:260px; padding:24px 28px 40px; max-width:1400px; width:calc(100% - 260px); }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
     .topbar h2 { font-size:22px; font-weight:700; }
     .topbar small { color:var(--muted); font-size:13px; }
     .user-badge { display:flex; align-items:center; gap:10px; background:var(--surface); padding:8px 14px; border-radius:999px; box-shadow:var(--shadow); font-size:13px; font-weight:600; cursor:pointer; }
@@ -76,7 +77,7 @@
     .badge.out { background:var(--red-bg); color:var(--red); }
 
     /* ACTION BUTTONS */
-    .actions { display:flex; gap:6px; }
+    .actions { display:flex; gap:6px; flex-wrap:wrap; }
     .btn-icon {
       border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 9px;
       font-size:11px; font-weight:600; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; gap:4px;
@@ -109,7 +110,7 @@
     .form-group input, .form-group select, .form-group textarea {
       width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px; font-size:14px;
     }
-    .form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
+    .form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; flex-wrap:wrap; }
 
     /* EMPTY */
     .empty { text-align:center; padding:40px 20px; color:var(--muted); }
@@ -122,30 +123,111 @@
     .report-preview .rpt-header h3 { font-size:14px; font-weight:600; margin-top:4px; }
 
     /* TOAST */
-    #toast { position:fixed; top:20px; left:50%; transform:translate(-50%,-150%); background:var(--navy); color:#fff; padding:12px 20px; border-radius:10px; font-size:13px; font-weight:600; z-index:999; transition:transform .25s; box-shadow:0 8px 24px rgba(0,0,0,.2); display:flex; align-items:center; gap:8px; }
+    #toast { position:fixed; top:20px; left:50%; transform:translate(-50%,-150%); background:var(--navy); color:#fff; padding:12px 20px; border-radius:10px; font-size:13px; font-weight:600; z-index:999; transition:transform .25s; box-shadow:0 8px 24px rgba(0,0,0,.2); display:flex; align-items:center; gap:8px; max-width:90vw; }
     #toast.show { transform:translate(-50%,0); }
     #toast.ok { background:#15803d; } #toast.err { background:#b91c1c; }
 
-    /* MOBILE */
     .mobile-header { display:none; }
+    .bottom-nav { display:none; }
+
+    /* ===================== TABLET (<= 1024px) ===================== */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns:repeat(2,1fr); }
+      .main { padding:20px 20px 40px; }
+    }
+
+    /* ===================== MOBILE & TABLET KECIL (<= 900px) ===================== */
     @media (max-width: 900px) {
       .sidebar { display:none; }
-      .main { margin-left:0; padding:16px 14px 84px; }
-      .stats-grid { grid-template-columns:repeat(2,1fr); }
-      .mobile-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
-      .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:8px 0; z-index:30; }
-      .bottom-nav button { border:none; background:none; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; color:var(--muted); font-weight:600; padding:4px 10px; }
+      .app { display:block; }
+      .main { margin-left:0; width:100%; padding:16px 14px 84px; max-width:100%; }
+      .mobile-header {
+        display:flex; justify-content:space-between; align-items:center;
+        margin-bottom:18px; background:var(--navy); color:#fff;
+        padding:12px 14px; border-radius:12px;
+      }
+      .mobile-header strong { font-size:14px; }
+      .mobile-header .user-badge { background:rgba(255,255,255,.18); color:#fff; box-shadow:none; padding:6px 10px; font-size:12px; }
+
+      .topbar { flex-direction:column; align-items:flex-start; }
+      .topbar h2 { font-size:19px; }
+      .topbar .user-badge { display:none; }
+
+      .stats-grid { grid-template-columns:1fr; gap:10px; margin-bottom:16px; }
+      .stat-card { padding:14px; }
+      .stat-card .value { font-size:19px; }
+
+      .card { padding:14px; margin-bottom:14px; }
+      .card-header { flex-direction:column; align-items:flex-start; }
+
+      .filters { grid-template-columns:1fr; }
+      .filters input, .filters select { font-size:14px; padding:10px 12px; }
+
+      /* TABEL MENJADI KARTU BERTUMPUK DI MOBILE */
+      .table-wrap { overflow-x:visible; }
+      table.stack-mobile { border:0; }
+      table.stack-mobile thead { display:none; }
+      table.stack-mobile tbody,
+      table.stack-mobile tr,
+      table.stack-mobile td { display:block; width:100%; }
+      table.stack-mobile tr {
+        background:#fff; border:1px solid var(--line); border-radius:12px;
+        margin-bottom:12px; padding:12px; box-shadow:var(--shadow);
+      }
+      table.stack-mobile td {
+        border:none; padding:4px 0; white-space:normal;
+        display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+        font-size:13px;
+      }
+      table.stack-mobile td::before {
+        content:attr(data-label);
+        font-size:11px; font-weight:600; color:var(--muted);
+        text-transform:uppercase; letter-spacing:.03em;
+        flex:0 0 40%; text-align:left;
+      }
+      table.stack-mobile td > * { text-align:right; }
+      table.stack-mobile td.num { text-align:right; }
+      table.stack-mobile td[data-label="Aksi"] { flex-direction:column; align-items:stretch; }
+      table.stack-mobile td[data-label="Aksi"]::before { margin-bottom:6px; }
+      table.stack-mobile td[data-label="Aksi"] .actions { justify-content:flex-start; }
+      table.stack-mobile td.empty { display:block; text-align:center; }
+      table.stack-mobile td.empty::before { content:none; }
+
+      .report-preview { padding:14px; }
+
+      .modal-backdrop { padding:0; align-items:flex-end; }
+      .modal { max-width:100%; border-radius:18px 18px 0 0; max-height:92vh; padding:20px 16px 24px; }
+      .form-actions { flex-direction:column-reverse; }
+      .form-actions .btn { width:100%; justify-content:center; }
+
+      /* BOTTOM NAV */
+      .bottom-nav {
+        display:flex; position:fixed; bottom:0; left:0; right:0;
+        background:#fff; border-top:1px solid var(--line);
+        justify-content:space-around; padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));
+        z-index:30; box-shadow:0 -4px 16px rgba(15,23,42,.06);
+      }
+      .bottom-nav button {
+        border:none; background:none; display:flex; flex-direction:column;
+        align-items:center; gap:3px; font-size:10px; color:var(--muted);
+        font-weight:600; padding:4px 8px; cursor:pointer; flex:1;
+      }
       .bottom-nav button.active { color:var(--navy); }
       .bottom-nav svg { width:20px; height:20px; }
     }
-    @media (min-width: 901px) { .bottom-nav { display:none; } }
-    @media (max-width: 500px) { .stats-grid { grid-template-columns:1fr; } }
+
+    /* ===================== HP KECIL (<= 420px) ===================== */
+    @media (max-width: 420px) {
+      .stat-card .value { font-size:17px; }
+      .btn { font-size:12.5px; padding:9px 12px; }
+      .btn-icon { font-size:10.5px; padding:5px 8px; }
+    }
   </style>
 </head>
 <body>
   <div id="toast"></div>
   <div class="app">
-    <!-- SIDEBAR -->
+    <!-- SIDEBAR (desktop) -->
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="brand-logo"><img src="https://lh3.googleusercontent.com/d/1fUZgh_MPbgCqhmNzrhkeQHEZX77GcRgw" alt="Logo"></div>
@@ -159,8 +241,8 @@
     <main class="main">
       <div class="mobile-header">
         <div style="display:flex;align-items:center;gap:10px">
-          <div class="brand-logo" style="width:34px;height:34px"><img src="https://lh3.googleusercontent.com/d/1fUZgh_MPbgCqhmNzrhkeQHEZX77GcRgw" alt="Logo"></div>
-          <strong id="mobMasjid" style="font-size:14px">Kas Masjid</strong>
+          <div class="brand-logo" style="width:32px;height:32px"><img src="https://lh3.googleusercontent.com/d/1fUZgh_MPbgCqhmNzrhkeQHEZX77GcRgw" alt="Logo"></div>
+          <strong id="mobMasjid">Kas Masjid</strong>
         </div>
         <div class="user-badge" onclick="go('admin')">👤 <span id="mobUser">Tamu</span></div>
       </div>
@@ -238,7 +320,8 @@
       $('sidebarNav').innerHTML = '<div class="nav-title">Menu</div>' +
         items.map(([id,label,svg]) => `<button class="nav-link ${S.tab===id?'active':''}" onclick="go('${id}')">${svg}<span>${label}</span></button>`).join('');
       $('bottomNav').innerHTML = items.slice(0,4).map(([id,label,svg]) =>
-        `<button class="${S.tab===id?'active':''}" onclick="go('${id}')">${svg}<span>${label}</span></button>`).join('');
+        `<button class="${S.tab===id?'active':''}" onclick="go('${id}')">${svg}<span>${label}</span></button>`).join('') +
+        `<button class="${S.tab==='admin'?'active':''}" onclick="go('admin')"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Admin</span></button>`;
     }
 
     function go(tab) { S.tab = tab; render(); window.scrollTo(0,0); }
@@ -291,14 +374,15 @@
         <div class="card">
           <div class="card-header"><h3>Transaksi Terbaru</h3><button class="btn btn-secondary" onclick="go('transaksi')">Lihat Semua</button></div>
           <div class="table-wrap">
-            <table>
+            <table class="stack-mobile">
               <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th class="num">Jumlah</th></tr></thead>
               <tbody>
                 ${terbaru.map(t => `<tr>
-                  <td>${t.tanggal}</td>
-                  <td><span class="badge ${t.jenis==='Pemasukan'?'in':'out'}">${t.jenis}</span></td>
-                  <td>${esc(t.kategori)}</td><td>${esc(t.keterangan)}</td>
-                  <td class="num" style="color:${t.jenis==='Pemasukan'?'var(--green)':'var(--red)'};font-weight:600">${t.jenis==='Pemasukan'?'+':'-'} ${rp(t.jumlah)}</td>
+                  <td data-label="Tanggal">${t.tanggal}</td>
+                  <td data-label="Jenis"><span class="badge ${t.jenis==='Pemasukan'?'in':'out'}">${t.jenis}</span></td>
+                  <td data-label="Kategori">${esc(t.kategori)}</td>
+                  <td data-label="Keterangan">${esc(t.keterangan)}</td>
+                  <td data-label="Jumlah" class="num" style="color:${t.jenis==='Pemasukan'?'var(--green)':'var(--red)'};font-weight:600">${t.jenis==='Pemasukan'?'+':'-'} ${rp(t.jumlah)}</td>
                 </tr>`).join('') || '<tr><td colspan="5" class="empty">Belum ada transaksi</td></tr>'}
               </tbody>
             </table>
@@ -350,16 +434,17 @@
             </select>
           </div>
           <div class="table-wrap">
-            <table>
+            <table class="stack-mobile">
               <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th class="num">Jumlah</th><th>Oleh</th><th>Aksi</th></tr></thead>
               <tbody>
                 ${pageList.map(t => `<tr>
-                  <td>${t.tanggal}</td>
-                  <td><span class="badge ${t.jenis==='Pemasukan'?'in':'out'}">${t.jenis}</span></td>
-                  <td>${esc(t.kategori)}</td><td>${esc(t.keterangan)}</td>
-                  <td class="num" style="color:${t.jenis==='Pemasukan'?'var(--green)':'var(--red)'};font-weight:600">${rp(t.jumlah)}</td>
-                  <td>${esc(t.oleh)}</td>
-                  <td><div class="actions">
+                  <td data-label="Tanggal">${t.tanggal}</td>
+                  <td data-label="Jenis"><span class="badge ${t.jenis==='Pemasukan'?'in':'out'}">${t.jenis}</span></td>
+                  <td data-label="Kategori">${esc(t.kategori)}</td>
+                  <td data-label="Keterangan">${esc(t.keterangan)}</td>
+                  <td data-label="Jumlah" class="num" style="color:${t.jenis==='Pemasukan'?'var(--green)':'var(--red)'};font-weight:600">${rp(t.jumlah)}</td>
+                  <td data-label="Oleh">${esc(t.oleh)}</td>
+                  <td data-label="Aksi"><div class="actions">
                     <button class="btn-icon" onclick="openDetailTrx('${t.id}')">👁 Detail</button>
                     ${S.user ? `<button class="btn-icon" onclick="openFormTransaksi('${t.id}')">✏️ Edit</button>
                     <button class="btn-icon danger" onclick="hapusTrx('${t.id}')">🗑 Hapus</button>` : ''}
@@ -368,7 +453,7 @@
               </tbody>
             </table>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px;flex-wrap:wrap">
             <small style="color:var(--muted)">Halaman ${S.page} dari ${totalPages}</small>
             <div style="display:flex;gap:6px">
               <button class="btn btn-secondary" ${S.page<=1?'disabled':''} onclick="S.page--;renderTransaksi()">← Sebelumnya</button>
@@ -387,8 +472,8 @@
         <div class="topbar"><div><h2>Laporan Keuangan Bulanan</h2><small>Pratinjau dan unduh PDF</small></div></div>
         <div class="card">
           <div class="filters">
-            <select onchange="S.laporanBulan=this.value;renderLaporan()">
-              ${BLN.map((b,i) => `<option value="2026-${String(i+1).padStart(2,'0')}" ${Number(bln)===i+1?'selected':''}>${b}</option>`).join('')}
+            <select onchange="S.laporanBulan='2026-'+this.value;renderLaporan()">
+              ${BLN.map((b,i) => `<option value="${String(i+1).padStart(2,'0')}" ${Number(bln)===i+1?'selected':''}>${b}</option>`).join('')}
             </select>
             <select onchange="S.laporanTahun=this.value;renderLaporan()">
               ${[2024,2025,2026,2027].map(y => `<option value="${y}" ${thn==y?'selected':''}>${y}</option>`).join('')}
@@ -431,14 +516,15 @@
         <button class="btn" onclick="openFormPengguna()">＋ Tambah Pengguna</button></div>
         <div class="card">
           <div class="table-wrap">
-            <table>
+            <table class="stack-mobile">
               <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody>
                 ${S.users.map(u => `<tr>
-                  <td><strong>${esc(u.username)}</strong></td><td>${esc(u.nama)}</td>
-                  <td><span class="badge">${esc(u.role)}</span></td>
-                  <td><span class="badge ${u.aktif?'in':'out'}">${u.aktif?'Aktif':'Nonaktif'}</span></td>
-                  <td><div class="actions">
+                  <td data-label="Username"><strong>${esc(u.username)}</strong></td>
+                  <td data-label="Nama">${esc(u.nama)}</td>
+                  <td data-label="Role"><span class="badge">${esc(u.role)}</span></td>
+                  <td data-label="Status"><span class="badge ${u.aktif?'in':'out'}">${u.aktif?'Aktif':'Nonaktif'}</span></td>
+                  <td data-label="Aksi"><div class="actions">
                     <button class="btn-icon" onclick="openFormPengguna('${esc(u.username)}')">✏️ Edit</button>
                     <button class="btn-icon" onclick="resetPassword('${esc(u.username)}')">🔑 Reset</button>
                     <button class="btn-icon" onclick="toggleUser('${esc(u.username)}',${!u.aktif})">${u.aktif?'⏸ Nonaktifkan':'▶ Aktifkan'}</button>
