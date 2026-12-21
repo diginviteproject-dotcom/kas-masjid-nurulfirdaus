@@ -17,7 +17,6 @@
     .app{max-width:460px;margin:0 auto;min-height:100vh;background:#f7f8fc;position:relative;padding-bottom:86px;box-shadow:0 0 40px rgba(15,42,92,.12)}
     @media(min-width:600px){.app{margin:18px auto;min-height:calc(100vh - 36px);border-radius:30px;overflow:hidden}}
 
-    /* HERO */
     .hero{background:linear-gradient(155deg,#14336e,#1d4b99 60%,#2b63b8);color:#fff;padding:20px 20px 54px;border-bottom-left-radius:30px;border-bottom-right-radius:30px}
     .hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
     .brand{display:flex;align-items:center;gap:10px}
@@ -35,10 +34,8 @@
     .qa-icon svg{width:22px;height:22px}
     .qa-item span{font-size:11px;font-weight:500}
 
-    /* CONTENT */
     .content{background:#f7f8fc;border-top-left-radius:26px;border-top-right-radius:26px;margin-top:-28px;padding:20px 16px 14px;min-height:60vh}
     .vault-card{background:linear-gradient(135deg,#163a7a,#0e2654);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 10px 24px rgba(15,42,92,.22);position:relative;overflow:hidden}
-    .vault-card::after{content:'';position:absolute;right:-30px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
     .vault-top,.vault-bottom{display:flex;justify-content:space-between;font-size:11px;opacity:.85}
     .vault-num{font-size:14px;letter-spacing:.05em;font-weight:700;margin:12px 0;line-height:1.45}
     .mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
@@ -52,7 +49,7 @@
     .pills{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
     .pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;background:#fff;color:var(--muted);border:1px solid #e6eaf2;cursor:pointer;white-space:nowrap}
     .pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-    .trx-card{background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;border:1px solid var(--line)}
+    .trx-card{background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;border:1px solid var(--line);cursor:pointer}
     .trx-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
     .trx-icon.in{background:#e8f8ee;color:var(--green)} .trx-icon.out{background:#fdecef;color:var(--red)}
     .trx-body{flex:1;min-width:0}
@@ -64,7 +61,6 @@
     .card{background:#fff;border-radius:var(--radius);padding:16px;margin-bottom:12px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(15,42,92,.04)}
     .card-title{font-size:14px;font-weight:800;margin-bottom:12px}
 
-    /* FORM & BUTTON */
     .field{margin-bottom:10px}
     label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
     input,select,button{font-family:inherit;font-size:14px}
@@ -78,7 +74,6 @@
     .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f1f4fa;font-size:13px}
     .row:last-child{border-bottom:none}
 
-    /* CHART */
     .chart{display:flex;align-items:flex-end;justify-content:space-between;height:160px;gap:8px;padding-top:16px;border-bottom:1px solid #edf1f8}
     .bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
     .bars{display:flex;align-items:flex-end;gap:4px;height:115px;width:100%;justify-content:center}
@@ -89,7 +84,6 @@
     .tbl th:first-child,.tbl td:first-child{text-align:left}
     .in{color:var(--green)} .out{color:var(--red)}
 
-    /* BOTTOM NAV */
     .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:#fff;border-top:1px solid #e8ecf4;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 6px 10px;z-index:99;box-shadow:0 -6px 20px rgba(15,42,92,.06)}
     @media(min-width:600px){.bottom-nav{bottom:18px;border-radius:0 0 30px 30px}}
     .nav-item{text-decoration:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;background:none;border:0;cursor:pointer}
@@ -98,7 +92,6 @@
     .nav-plus{width:42px;height:42px;border-radius:14px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin:-14px auto 0;box-shadow:0 6px 14px rgba(22,58,122,.35);border:0;cursor:pointer}
     .nav-plus svg{width:22px;height:22px}
 
-    /* TOAST */
     #toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-160%);z-index:9999;background:#163a7a;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .25s ease;max-width:92vw}
     #toast.show{transform:translate(-50%,0)}
     #toast.ok{background:#15803d} #toast.err{background:#b91c1c}
@@ -136,8 +129,9 @@
       filter: 'all',
       search: '',
       bulan: '',
-      loading: false,
-      cacheKey: 'kas_masjid_cache_v1'
+      adminSub: null,
+      editTrxId: null,
+      cacheKey: 'kas_masjid_cache_v2'
     };
 
     let toastTimer = null;
@@ -146,25 +140,15 @@
       clearTimeout(toastTimer);
       el.className = type === 'load' ? 'show' : type + ' show';
       el.innerHTML = (type === 'load' ? '<span class="spinner"></span>' : '') + esc(msg);
-      if (type !== 'load') {
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-      }
+      if (type !== 'load') toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    // PENTING: tanpa header Content-Type agar tidak memicu preflight CORS
     async function rpc(fn, ...args) {
-      if (!API || API.indexOf('GantiDengan') !== -1) {
-        throw new Error('URL API di config.js belum diisi.');
-      }
+      if (!API || API.indexOf('GantiDengan') !== -1) throw new Error('URL API di config.js belum diisi.');
       let res;
       try {
-        res = await fetch(API, {
-          method: 'POST',
-          body: JSON.stringify({ fn, args })
-        });
-      } catch (e) {
-        throw new Error('Tidak dapat terhubung ke server.');
-      }
+        res = await fetch(API, { method: 'POST', body: JSON.stringify({ fn, args }) });
+      } catch (e) { throw new Error('Tidak dapat terhubung ke server.'); }
       let j;
       try { j = await res.json(); } catch (e) { throw new Error('Respons server tidak valid.'); }
       if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan server');
@@ -173,16 +157,15 @@
 
     function saveCache() {
       try {
-        localStorage.setItem(S.cacheKey, JSON.stringify({
-          peng: S.peng, trx: S.trx, users: S.users, t: Date.now()
-        }));
+        const safe = { peng: S.peng, trx: S.trx, t: Date.now() }; // Jangan simpan data pengguna/password di cache publik
+        localStorage.setItem(S.cacheKey, JSON.stringify(safe));
       } catch (e) {}
     }
     function loadCache() {
       try {
         const c = JSON.parse(localStorage.getItem(S.cacheKey) || 'null');
         if (c && c.peng && Array.isArray(c.trx)) {
-          S.peng = c.peng; S.trx = c.trx; S.users = c.users || [];
+          S.peng = c.peng; S.trx = c.trx;
           if (!S.bulan && S.trx.length) S.bulan = S.trx[0].tanggal.slice(0, 7);
           return true;
         }
@@ -191,11 +174,8 @@
     }
 
     async function boot() {
-      if (!loadCache()) {
-        $('appBody').innerHTML = '<div class="loading-box"><div class="spinner"></div>Memuat data kas...</div>';
-      } else {
-        render();
-      }
+      if (!loadCache()) $('appBody').innerHTML = '<div class="loading-box"><div class="spinner"></div>Memuat data kas...</div>';
+      else render();
       try {
         const data = await rpc('apiBoot', S.token);
         S.peng = data.peng || {};
@@ -209,9 +189,7 @@
       } catch (e) {
         if (!S.peng.namaMasjid) {
           $('appBody').innerHTML = `<div class="content"><div class="empty-box" style="color:#b91c1c">${esc(e.message)}<br><br><button class="btn" onclick="boot()">Coba Lagi</button></div></div>`;
-        } else {
-          toast(e.message, 'err');
-        }
+        } else toast(e.message, 'err');
       }
     }
 
@@ -238,7 +216,7 @@
         const isIn = t.jenis.toLowerCase() === 'pemasukan';
         if (t.tanggal.startsWith(prefix)) {
           if (isIn) { masuk += t.jumlah; katM[t.kategori] = (katM[t.kategori] || 0) + t.jumlah; }
-          else { keluar += t.jumlah; katK[t.kategori] = (katK[t.kategori] || 0) + t.jumlah; }
+          else if (t.jenis.toLowerCase() === 'pengeluaran') { keluar += t.jumlah; katK[t.kategori] = (katK[t.kategori] || 0) + t.jumlah; }
         }
       });
       let saldoAwal = 0;
@@ -296,7 +274,6 @@
       if (S.tab === 'home') renderHome();
       else if (S.tab === 'detail') renderDetail();
       else if (S.tab === 'laporan') renderLaporan();
-      else if (S.tab === 'rincian') renderRincian();
       else if (S.tab === 'admin') renderAdmin();
     }
 
@@ -323,7 +300,7 @@
           <div class="quick-actions">
             <button class="qa-item" onclick="go('detail')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10h18M7 15h4m-4 4h10M5 6h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg></div><span>Detail</span></button>
             <button class="qa-item" onclick="go('laporan')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-6m4 6V7m4 10v-3M5 20h14a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg></div><span>Laporan</span></button>
-            <button class="qa-item" onclick="go('rincian')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><span>Rincian</span></button>
+            <button class="qa-item" onclick="S.tab='rincian';render()"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><span>Rincian</span></button>
             <button class="qa-item" onclick="go('admin')"><div class="qa-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/></svg></div><span>Admin</span></button>
           </div>
         </div>
@@ -340,7 +317,7 @@
             <div class="mini-card"><div class="lbl">Pemasukan Bulan Ini</div><div class="val green">+ ${rp(r.pemasukan)}</div></div>
             <div class="mini-card"><div class="lbl">Pengeluaran Bulan Ini</div><div class="val red">- ${rp(r.pengeluaran)}</div></div>
           </div>
-          <div class="section-head"><h2>Transaksi Terbaru</h2><a onclick="go('rincian')">Lihat semua</a></div>
+          <div class="section-head"><h2>Transaksi Terbaru</h2><a onclick="S.tab='rincian';render()">Lihat semua</a></div>
           <div class="pills">
             <button class="pill ${S.filter === 'all' ? 'active' : ''}" onclick="S.filter='all';render()">Semua</button>
             <button class="pill ${S.filter === 'pemasukan' ? 'active' : ''}" onclick="S.filter='pemasukan';render()">● Pemasukan</button>
@@ -348,7 +325,7 @@
           </div>
           ${filtered.length ? filtered.map(t => {
             const isIn = t.jenis.toLowerCase() === 'pemasukan';
-            return `<div class="trx-card">
+            return `<div class="trx-card" onclick="${S.user ? `bukaModalTrx('${esc(t.id)}')` : ''}">
               <div class="trx-icon ${isIn ? 'in' : 'out'}">${isIn ? '↑' : '↓'}</div>
               <div class="trx-body"><div class="trx-title">${esc(t.keterangan)}</div><div class="trx-sub">${esc(t.kategori)} · ${fmtTgl(t.tanggal)}</div></div>
               <div class="trx-amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${rp(t.jumlah)}</div>
@@ -422,26 +399,32 @@
     function renderRincian() {
       const q = S.search.trim().toLowerCase();
       const list = [...S.trx].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).filter(t => {
-        if (q && !(t.keterangan + ' ' + t.kategori + ' ' + t.tanggal).toLowerCase().includes(q)) return false;
+        if (S.filter !== 'all' && t.jenis.toLowerCase() !== S.filter) return false;
+        if (q && !(t.keterangan + ' ' + t.kategori + ' ' + t.tanggal + ' ' + t.oleh).toLowerCase().includes(q)) return false;
         return true;
       });
       $('appBody').innerHTML = `
         <div class="hero" style="padding-bottom:42px">
-          <div class="hero-top"><button class="qa-item" onclick="go('home')" style="flex-direction:row"><span>← Beranda</span></button><span style="font-size:12px">Buku Kas Publik</span></div>
+          <div class="hero-top"><button class="qa-item" onclick="go('home')" style="flex-direction:row"><span>← Beranda</span></button><span style="font-size:12px">Buku Kas</span></div>
           <div class="balance-label">Rincian Semua Transaksi</div>
           <div style="font-size:20px;font-weight:800;margin-top:4px">${list.length} Transaksi</div>
         </div>
         <div class="content">
           <div class="card">
-            <input placeholder="Cari keterangan / kategori..." value="${esc(S.search)}" oninput="S.search=this.value;renderRincian()">
+            <input placeholder="Cari keterangan / kategori / oleh..." value="${esc(S.search)}" oninput="S.search=this.value;renderRincian()">
+            <div class="pills" style="margin-top:10px;margin-bottom:0">
+              <button class="pill ${S.filter === 'all' ? 'active' : ''}" onclick="S.filter='all';renderRincian()">Semua</button>
+              <button class="pill ${S.filter === 'pemasukan' ? 'active' : ''}" onclick="S.filter='pemasukan';renderRincian()">Pemasukan</button>
+              <button class="pill ${S.filter === 'pengeluaran' ? 'active' : ''}" onclick="S.filter='pengeluaran';renderRincian()">Pengeluaran</button>
+            </div>
           </div>
           ${list.length ? list.map(t => {
             const isIn = t.jenis.toLowerCase() === 'pemasukan';
-            return `<div class="trx-card">
+            return `<div class="trx-card" onclick="${S.user ? `bukaModalTrx('${esc(t.id)}')` : ''}">
               <div class="trx-body"><div class="trx-title">${esc(t.keterangan)}</div><div class="trx-sub">${esc(t.kategori)} · ${fmtTgl(t.tanggal)} · oleh ${esc(t.oleh)}</div></div>
               <div class="trx-amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${rp(t.jumlah)}</div>
             </div>`;
-          }).join('') : '<div class="empty-box">Tidak ada transaksi.</div>'}
+          }).join('') : '<div class="empty-box">Tidak ada transaksi yang cocok.</div>'}
         </div>`;
     }
 
@@ -487,16 +470,16 @@
           ${isAdmin && S.adminSub === 'pengguna' ? renderSubPengguna() : ''}
 
           <div class="card">
-            <div class="card-title">Hapus / Riwayat Transaksi (${listTrx.length})</div>
+            <div class="card-title">Riwayat & Hapus Transaksi (${listTrx.length})</div>
             ${listTrx.slice(0, 25).map(t => {
               const isIn = t.jenis.toLowerCase() === 'pemasukan';
               return `<div class="row">
-                <div style="min-width:0">
-                  <strong>${esc(t.keterangan)}</strong><br><small style="color:var(--muted)">${esc(t.kategori)} · ${fmtTgl(t.tanggal)}</small>
+                <div style="min-width:0;cursor:pointer" onclick="bukaModalTrx('${esc(t.id)}')">
+                  <strong>${esc(t.keterangan)}</strong><br><small style="color:var(--muted)">${esc(t.kategori)} · ${fmtTgl(t.tanggal)} · oleh ${esc(t.oleh)}</small>
                 </div>
                 <div style="text-align:right;flex-shrink:0">
                   <strong class="${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${rp(t.jumlah)}</strong><br>
-                  <button class="btn btn-danger btn-small" onclick="hapusTrx(${t.rowIndex})">Hapus</button>
+                  <button class="btn btn-danger btn-small" onclick="hapusTrx('${esc(t.id)}')">Hapus</button>
                 </div>
               </div>`;
             }).join('') || '<div class="empty-box">Belum ada transaksi.</div>'}
@@ -538,7 +521,10 @@
         <div style="margin-top:14px">
           ${S.users.map(u => `<div class="row">
             <div><strong>${esc(u.username)}</strong> — ${esc(u.nama)}<br><small style="color:var(--muted)">${esc(u.role)} · ${u.aktif ? 'Aktif' : 'Nonaktif'}</small></div>
-            <button class="btn btn-danger btn-small" onclick="hapusPengguna('${esc(u.username)}')">Hapus</button>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-small" style="background:#eef2fb;color:#163a7a" onclick="toggleUserAktif('${esc(u.username)}', ${!u.aktif})">${u.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+              <button class="btn btn-danger btn-small" onclick="hapusPengguna('${esc(u.username)}')">Hapus</button>
+            </div>
           </div>`).join('') || '<div class="empty-box">Belum ada pengguna.</div>'}
         </div>
       </div>`;
@@ -553,25 +539,22 @@
         const res = await rpc('apiLogin', $('logUser').value.trim(), $('logPass').value);
         S.token = res.token; S.user = res.user; S.users = res.pengguna || [];
         sessionStorage.setItem('kas_token', S.token);
-        saveCache();
         toast('Berhasil masuk', 'ok');
         render();
       } catch (err) {
         st.textContent = '✗ ' + err.message; st.className = 'status err';
         toast(err.message, 'err');
-      } finally {
-        btn.disabled = false;
-      }
+      } finally { btn.disabled = false; }
     }
 
     async function doLogout() {
       toast('Keluar...', 'load');
       try { await rpc('apiLogout', S.token); } catch (e) {}
-      S.token = ''; S.user = null; S.users = [];
+      S.token = ''; S.user = null; S.users = []; S.adminSub = null;
       sessionStorage.removeItem('kas_token');
-      saveCache();
+      localStorage.removeItem(S.cacheKey);
       toast('Anda sudah keluar', 'ok');
-      render();
+      boot();
     }
 
     async function simpanPengaturan(e) {
@@ -603,11 +586,19 @@
           password: $('uPass').value,
           role: $('uRole').value
         });
-        saveCache();
         toast('Pengguna ditambahkan', 'ok');
         renderAdmin();
       } catch (err) { toast(err.message, 'err'); }
       return false;
+    }
+
+    async function toggleUserAktif(username, aktif) {
+      toast(aktif ? 'Mengaktifkan...' : 'Menonaktifkan...', 'load');
+      try {
+        S.users = await rpc('apiUbahStatusPengguna', S.token, username, aktif);
+        toast('Status pengguna diperbarui', 'ok');
+        renderAdmin();
+      } catch (err) { toast(err.message, 'err'); }
     }
 
     async function hapusPengguna(username) {
@@ -615,29 +606,26 @@
       toast('Menghapus pengguna...', 'load');
       try {
         S.users = await rpc('apiHapusPengguna', S.token, username);
-        saveCache();
         toast('Pengguna dihapus', 'ok');
         renderAdmin();
       } catch (err) { toast(err.message, 'err'); }
     }
 
-    async function hapusTrx(rowIndex) {
+    async function hapusTrx(id) {
       if (!confirm('Hapus transaksi ini?')) return;
       toast('Menghapus transaksi...', 'load');
       try {
-        S.trx = await rpc('apiHapusTransaksi', S.token, rowIndex);
+        S.trx = await rpc('apiHapusTransaksi', S.token, id);
         saveCache();
         toast('Transaksi dihapus', 'ok');
         render();
       } catch (err) { toast(err.message, 'err'); }
     }
 
-    function bukaModalTrx() {
-      if (!S.user) {
-        go('admin');
-        toast('Silakan login terlebih dahulu untuk menambah transaksi', 'err');
-        return;
-      }
+    function bukaModalTrx(id) {
+      if (!S.user) { go('admin'); toast('Silakan login terlebih dahulu', 'err'); return; }
+      const t = id ? S.trx.find(x => x.id === id) : null;
+      S.editTrxId = id || null;
       const km = S.peng.katMasuk || [];
       const kk = S.peng.katKeluar || [];
       const wrap = document.createElement('div');
@@ -646,32 +634,32 @@
       wrap.innerHTML = `
         <div style="background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:18px 18px 26px;max-height:90vh;overflow-y:auto">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-            <strong style="font-size:16px">Tambah Transaksi Baru</strong>
+            <strong style="font-size:16px">${t ? 'Edit Transaksi' : 'Tambah Transaksi Baru'}</strong>
             <button onclick="document.getElementById('modalWrap').remove()" style="border:0;background:#eef2f8;border-radius:10px;padding:6px 10px;cursor:pointer">✕</button>
           </div>
           <form onsubmit="return simpanTrxBersih(event)">
-            <div class="field"><label>Tanggal</label><input type="date" id="mTgl" value="${new Date().toISOString().slice(0,10)}" required></div>
+            <div class="field"><label>Tanggal</label><input type="date" id="mTgl" value="${t ? esc(t.tanggal) : new Date().toISOString().slice(0,10)}" required></div>
             <div class="field"><label>Jenis</label>
               <select id="mJenis" onchange="isiKategoriModal()">
-                <option value="Pemasukan">Pemasukan</option>
-                <option value="Pengeluaran">Pengeluaran</option>
+                <option value="Pemasukan" ${t && t.jenis === 'Pemasukan' ? 'selected' : ''}>Pemasukan</option>
+                <option value="Pengeluaran" ${t && t.jenis === 'Pengeluaran' ? 'selected' : ''}>Pengeluaran</option>
               </select>
             </div>
             <div class="field"><label>Kategori</label><select id="mKat"></select></div>
-            <div class="field"><label>Keterangan</label><input id="mKet" placeholder="Contoh: Infak Jumat" required></div>
-            <div class="field"><label>Jumlah (Rp)</label><input id="mJml" type="text" inputmode="numeric" placeholder="250000" required></div>
-            <button class="btn" type="submit" id="btnSimpanTrx">Simpan Transaksi</button>
+            <div class="field"><label>Keterangan</label><input id="mKet" value="${t ? esc(t.keterangan) : ''}" placeholder="Contoh: Infak Jumat" required></div>
+            <div class="field"><label>Jumlah (Rp)</label><input id="mJml" type="text" inputmode="numeric" value="${t ? esc(t.jumlah) : ''}" placeholder="250000" required></div>
+            <button class="btn" type="submit" id="btnSimpanTrx">${t ? 'Simpan Perubahan' : 'Simpan Transaksi'}</button>
           </form>
         </div>`;
       document.body.appendChild(wrap);
       window._katM = km; window._katK = kk;
-      isiKategoriModal();
+      isiKategoriModal(t ? t.kategori : null);
     }
 
-    function isiKategoriModal() {
+    function isiKategoriModal(pilihan) {
       const jenis = $('mJenis').value;
       const list = jenis === 'Pemasukan' ? (window._katM || []) : (window._katK || []);
-      $('mKat').innerHTML = list.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      $('mKat').innerHTML = list.map(k => `<option value="${esc(k)}" ${k === pilihan ? 'selected' : ''}>${esc(k)}</option>`).join('');
     }
 
     async function simpanTrxBersih(e) {
@@ -681,16 +669,22 @@
       const btn = $('btnSimpanTrx'); btn.disabled = true;
       toast('Menyimpan transaksi...', 'load');
       try {
-        S.trx = await rpc('apiSimpanTransaksi', S.token, {
+        const payload = {
           tanggal: $('mTgl').value,
           jenis: $('mJenis').value,
           kategori: $('mKat').value,
           keterangan: $('mKet').value.trim(),
           jumlah: jml
-        });
+        };
+        if (S.editTrxId) {
+          S.trx = await rpc('apiUpdateTransaksi', S.token, S.editTrxId, payload);
+        } else {
+          S.trx = await rpc('apiTambahTransaksi', S.token, payload);
+        }
         saveCache();
         $('modalWrap').remove();
-        toast('Transaksi berhasil disimpan', 'ok');
+        toast(S.editTrxId ? 'Transaksi diperbarui' : 'Transaksi berhasil disimpan', 'ok');
+        S.editTrxId = null;
         render();
       } catch (err) {
         toast(err.message, 'err');
