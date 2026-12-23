@@ -419,9 +419,36 @@
       .bottom-nav button.active { color: #0f3d3e; }
       .bottom-nav svg { width: 21px; height: 21px; }
     }
+
+    .layar { display: none; min-height: 100vh; min-height: 100dvh; background: var(--bg); }
+    .kolom { max-width: 640px; margin: 0 auto; padding: 0 14px 28px; }
+    .kepala-warga { background: linear-gradient(135deg, #0c3557, #164e8c); color: #fff; padding: 14px 16px 18px; border-radius: 0 0 22px 22px; margin: 0 -14px 16px; }
+    .kepala-warga h2 { font-size: 18px; }
+    .kembali { border: none; background: none; color: inherit; font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 0; }
+    #warga input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 16px; margin-bottom: 14px; background: #fff; color: var(--ink); }
+    .item { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .item:last-child { border: none; }
+    .item small { display: block; color: var(--muted); }
+    .item b { white-space: nowrap; }
+    .btn-garis { width: 100%; padding: 13px; border-radius: 12px; border: 1px solid var(--teal); background: #fff; color: #0f3d3e; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-primary-lg:disabled { opacity: .5; }
+    #toast:not(.show) { visibility: hidden; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
   </style>
 </head>
 <body>
+
+  <div class="layar" id="warga">
+    <div class="kolom">
+      <div class="kepala-warga">
+        <button class="kembali" onclick="tampil('landing')">‹ Kembali</button>
+        <h2 class="nama-masjid">Masjid Nurul Firdaus</h2>
+      </div>
+      <input type="month" id="wargaBulan" aria-label="Pilih bulan" onchange="muatWarga()">
+      <div id="wargaIsi" aria-live="polite"></div>
+      <button class="btn-primary-lg" id="wargaUnduh" onclick="unduhWarga()" disabled>⬇ Unduh Laporan PDF</button>
+    </div>
+  </div>
 
   <!-- LOGIN SCREEN -->
   <div class="login-screen" id="loginScreen">
@@ -435,6 +462,14 @@
     </div>
 
     <div class="login-card">
+      <div id="pilihan">
+        <h2>Selamat Datang</h2>
+        <p class="sub">Lihat pemasukan, pengeluaran, dan saldo kas masjid</p>
+        <button type="button" class="btn-primary-lg" onclick="bukaWarga()">Lihat Kas</button>
+        <button type="button" class="btn-garis" onclick="masukPengurus()">Masuk sebagai pengurus</button>
+      </div>
+      <div id="kotakLogin" style="display:none">
+      <button type="button" class="kembali" onclick="tampil('landing')">‹ Kembali</button>
       <h2>Login ke Akun Anda</h2>
       <p class="sub">Masuk untuk mengakses sistem Manajemen Kas Masjid</p>
       <form onsubmit="return doLogin(event)">
@@ -449,6 +484,7 @@
         <button type="submit" class="btn-primary-lg" id="btnLogin">Masuk ➜</button>
       </form>
       <div id="loginStatus" style="text-align:center;font-size:12.5px;color:var(--red);margin-top:10px;min-height:18px"></div>
+      </div>
       <div class="login-foot">© 2026 <span id="loginFootMasjid">Masjid Nurul Firdaus</span> · Aman & Terpercaya</div>
     </div>
   </div>
@@ -511,13 +547,18 @@
     const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const BLN_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 
+    // tanggal waktu setempat, bukan UTC
+    function hariIni() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
     const S = {
       token: sessionStorage.getItem('kas_token') || '',
       user: null, peng: {}, trx: [], users: [],
       tab: 'dashboard',
       filterJenis: 'all', filterKat: 'all', filterBulan: '', search: '',
       sort: 'desc', page: 1, perPage: 8,
-      laporanBulan: new Date().toISOString().slice(0, 7),
+      laporanBulan: hariIni().slice(0, 7),
       laporanTahun: new Date().getFullYear().toString(),
       editId: null
     };
@@ -540,39 +581,134 @@
         throw new Error('Tidak dapat terhubung ke server.');
       }
       const j = await res.json();
-      if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan server');
+      if (!j.ok) {
+        if (/Sesi tidak valid/.test(j.error)) { keluarSesi(); tampil('loginScreen'); }
+        throw new Error(j.error || 'Terjadi kesalahan server');
+      }
       return j.data;
     }
 
+    function tampil(id) {
+      $('warga').style.display = id === 'warga' ? 'block' : 'none';
+      $('loginScreen').style.display = id === 'landing' || id === 'loginScreen' ? 'flex' : 'none';
+      $('pilihan').style.display = id === 'landing' ? '' : 'none';
+      $('kotakLogin').style.display = id === 'loginScreen' ? '' : 'none';
+      $('appShell').classList.toggle('active', id === 'appShell');
+      $('bottomNav').style.display = id === 'appShell' ? '' : 'none';
+      closeModal();
+      window.scrollTo(0, 0);
+    }
+    function keluarSesi() {
+      S.token = ''; S.user = null; S.users = []; S.trx = []; S.tab = 'dashboard';
+      sessionStorage.removeItem('kas_token');
+    }
+    function pasangNama(nama) {
+      if (!nama) return;
+      document.querySelectorAll('.nama-masjid').forEach(e => e.textContent = nama);
+      $('sbMasjid').textContent = nama.toUpperCase();
+      $('mobMasjid').textContent = nama;
+      $('loginNamaMasjid').textContent = 'KAS ' + nama.replace(/^Masjid\s+/i, '').toUpperCase();
+      $('loginFootMasjid').textContent = nama;
+    }
+    function masukPengurus() {
+      if (S.user) { tampil('appShell'); render(); }
+      else if (S.token) boot();
+      else { tampil('loginScreen'); rpc('apiBoot', '').then(d => { S.peng = d.peng; pasangNama(S.peng.namaMasjid); }).catch(() => {}); }
+    }
     async function boot() {
+      toast('Memuat data...', 'load');
       try {
         const data = await rpc('apiBoot', S.token);
         S.peng = data.peng || {};
         S.user = data.user || null;
         S.trx = Array.isArray(data.transaksi) ? data.transaksi : [];
         S.users = data.pengguna || [];
-
-        if (S.peng.namaMasjid) {
-          $('sbMasjid').textContent = S.peng.namaMasjid.toUpperCase();
-          $('mobMasjid').textContent = S.peng.namaMasjid;
-          $('loginNamaMasjid').textContent = 'KAS ' + S.peng.namaMasjid.replace(/^Masjid\s+/i, '').toUpperCase();
-          $('loginFootMasjid').textContent = S.peng.namaMasjid;
-        }
-
+        pasangNama(S.peng.namaMasjid);
+        $('toast').classList.remove('show');
         if (S.user) {
-          $('loginScreen').style.display = 'none';
-          $('appShell').classList.add('active');
           $('mobUser').textContent = S.user.nama;
           $('mobAvatar').textContent = (S.user.nama || 'U').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+          tampil('appShell');
           go(S.tab || 'dashboard');
         } else {
-          $('loginScreen').style.display = 'flex';
-          $('appShell').classList.remove('active');
+          keluarSesi();
+          tampil('loginScreen');
         }
       } catch (e) {
+        toast(e.message, 'err');
+        tampil('loginScreen');
         $('loginStatus').textContent = e.message;
-        $('loginScreen').style.display = 'flex';
       }
+    }
+
+    /* ===== HALAMAN WARGA ===== */
+    let dataWarga = null, urutanWarga = 0;
+    function bukaWarga() {
+      tampil('warga');
+      if (!$('wargaBulan').value) $('wargaBulan').value = hariIni().slice(0, 7);
+      muatWarga();
+    }
+    async function muatWarga() {
+      const nomor = ++urutanWarga, ym = $('wargaBulan').value;
+      dataWarga = null;
+      $('wargaUnduh').disabled = true;
+      if (!ym) { $('wargaIsi').textContent = 'Pilih bulan dulu.'; return; }
+      $('wargaIsi').textContent = 'Memuat data kas...';
+      try {
+        const d = await rpc('apiLaporanPublik', ym);
+        if (nomor !== urutanWarga) return;
+        dataWarga = d;
+        pasangNama(d.namaMasjid);
+        const daftar = (list, tanda, warna) => list.length ? '<div>' + list.map(t =>
+          `<div class="item"><div>${esc(t.keterangan)}<small>${esc(t.tanggal)}, ${esc(t.kategori)}</small></div><b style="color:${warna}">${tanda} ${rp(t.jumlah)}</b></div>`).join('') + '</div>'
+          : '<p>Belum ada catatan bulan ini.</p>';
+        $('wargaIsi').innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-card balance"><div class="lbl">Saldo Akhir Bulan</div><div class="val">${rp(d.saldoAkhir)}</div><div class="sub">Saldo awal ${rp(d.saldoAwal)}</div></div>
+            <div class="stat-card in-card"><div class="lbl">Pemasukan</div><div class="val">+ ${rp(d.totalMasuk)}</div></div>
+            <div class="stat-card out-card"><div class="lbl">Pengeluaran</div><div class="val">- ${rp(d.totalKeluar)}</div></div>
+          </div>
+          <div class="panel"><div class="panel-head"><h3>Rincian Pemasukan</h3></div>${daftar(d.masukList, '+', '#15803d')}</div>
+          <div class="panel"><div class="panel-head"><h3>Rincian Pengeluaran</h3></div>${daftar(d.keluarList, '-', '#be123c')}</div>`;
+        $('wargaUnduh').disabled = false;
+      } catch (e) {
+        if (nomor === urutanWarga) $('wargaIsi').textContent = 'Gagal memuat: ' + e.message + ' Pilih ulang bulan atau tekan Kembali, lalu coba lagi.';
+      }
+    }
+
+    /* ===== PDF dibuat di perangkat, pustaka dimuat saat dibutuhkan ===== */
+    const skrip = src => new Promise((ok, gagal) => {
+      const e = document.createElement('script');
+      e.src = src; e.onload = ok;
+      e.onerror = () => { e.remove(); gagal(new Error('Pustaka PDF gagal dimuat. Cek internet.')); };
+      document.head.appendChild(e);
+    });
+    async function buatPdf(d, nama) {
+      if (!window.jspdf) await skrip('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      if (!window.jspdf.jsPDF.API.autoTable) await skrip('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+      const pdf = new window.jspdf.jsPDF();
+      const [thn, bln] = d.bulan.split('-');
+      const hijau = { fillColor: [11, 90, 54] };
+      pdf.setFontSize(16); pdf.text(nama, 105, 15, { align: 'center' });
+      pdf.setFontSize(11); pdf.text('Laporan Keuangan ' + BLN[bln - 1] + ' ' + thn, 105, 22, { align: 'center' });
+      pdf.autoTable({ startY: 28, body: [['Saldo Awal', rp(d.saldoAwal)], ['Total Pemasukan', rp(d.totalMasuk)],
+        ['Total Pengeluaran', rp(d.totalKeluar)], ['Saldo Akhir', rp(d.saldoAkhir)]], columnStyles: { 1: { halign: 'right' } } });
+      [['Pemasukan', d.masukList, d.totalMasuk], ['Pengeluaran', d.keluarList, d.totalKeluar]].forEach(([judul, list, total]) =>
+        pdf.autoTable({ head: [['Tanggal', 'Kategori', 'Keterangan ' + judul, 'Nominal']], headStyles: hijau,
+          body: list.map(t => [t.tanggal, t.kategori, t.keterangan, rp(t.jumlah)]),
+          foot: [['', '', 'Total ' + judul, rp(total)]], footStyles: hijau, showFoot: 'lastPage',
+          columnStyles: { 3: { halign: 'right' } } }));
+      let y = pdf.lastAutoTable.finalY + 16;
+      if (y > 250) { pdf.addPage(); y = 25; }
+      pdf.text('Mengetahui,', 30, y); pdf.text('Ketua Takmir', 30, y + 6); pdf.text('Bendahara', 140, y + 6);
+      pdf.text('(..............................)', 30, y + 32); pdf.text('(..............................)', 140, y + 32);
+      pdf.save('Laporan_Kas_' + thn + '-' + bln + '.pdf');
+    }
+    async function unduhWarga() {
+      const btn = $('wargaUnduh'); btn.disabled = true;
+      try { await buatPdf(dataWarga, dataWarga.namaMasjid); }
+      catch (e) { toast(e.message, 'err'); }
+      finally { btn.disabled = !dataWarga; }
     }
 
     function renderNav() {
@@ -584,7 +720,7 @@
         ['pengaturan', 'Pengaturan', '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>'],
         ['profil', 'Profil Saya', '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>']
       ];
-      $('sidebarNav').innerHTML = items.map(([id, label, svg]) =>
+      $('sidebarNav').innerHTML = items.filter(x => (S.user && S.user.role === 'admin') || !['pengguna', 'pengaturan'].includes(x[0])).map(([id, label, svg]) =>
         `<button class="sb-link ${S.tab === id ? 'active' : ''}" onclick="go('${id}')">${svg}<span>${label}</span></button>`
       ).join('');
 
@@ -653,8 +789,8 @@
       return { saldoAwal, masuk, keluar, saldoAkhir: saldoAwal + masuk - keluar, saldoTotal };
     }
 
-    function tren6Bulan() {
-      const now = new Date();
+    function tren6Bulan(akhir) {
+      const now = akhir ? new Date(akhir + '-01T00:00:00') : new Date();
       const arr = [];
       for (let i = 5; i >= 0; i--) {
         const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -674,7 +810,7 @@
     }
 
     function renderDashboard() {
-      const blnIni = new Date().toISOString().slice(0, 7);
+      const blnIni = hariIni().slice(0, 7);
       const r = hitungBulan(blnIni);
       const tren = tren6Bulan();
       const terbaru = [...S.trx].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 4);
@@ -765,6 +901,14 @@
       return list;
     }
 
+    function cariTrx(el) {
+      const pos = el.selectionStart;
+      S.search = el.value; S.page = 1;
+      renderTransaksi();
+      $('cari').focus();
+      $('cari').setSelectionRange(pos, pos);
+    }
+
     function renderTransaksi() {
       const allKat = [...new Set(S.trx.map(t => t.kategori))].sort();
       const filtered = getFiltered();
@@ -775,7 +919,7 @@
       $('content').innerHTML = `
         <div class="panel" style="margin-bottom:16px">
           <div class="filters">
-            <input placeholder="🔍 Cari keterangan..." value="${esc(S.search)}" oninput="S.search=this.value;S.page=1;renderTransaksi()">
+            <input id="cari" placeholder="🔍 Cari keterangan..." value="${esc(S.search)}" oninput="cariTrx(this)">
             <select onchange="S.filterJenis=this.value;S.page=1;renderTransaksi()">
               <option value="all">Semua Jenis</option>
               <option value="Pemasukan" ${S.filterJenis === 'Pemasukan' ? 'selected' : ''}>Pemasukan</option>
@@ -859,7 +1003,7 @@
       const thn = S.laporanTahun;
       const ym = `${thn}-${bln}`;
       const r = hitungBulan(ym);
-      const tren = tren6Bulan();
+      const tren = tren6Bulan(ym);
 
       $('content').innerHTML = `
         <div class="panel" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
@@ -870,7 +1014,7 @@
             </select>
             <select style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;flex:1;min-width:0"
               onchange="S.laporanTahun=this.value;renderLaporan()">
-              ${[2024, 2025, 2026, 2027].map(y => `<option value="${y}" ${thn == y ? 'selected' : ''}>${y}</option>`).join('')}
+              ${Array.from({ length: new Date().getFullYear() - 2022 }, (_, i) => 2024 + i).map(y => `<option value="${y}" ${thn == y ? 'selected' : ''}>${y}</option>`).join('')}
             </select>
             <button class="btn-primary-lg" style="width:auto;padding:10px 16px;font-size:13px" onclick="renderLaporan()">Lihat Laporan</button>
           </div>
@@ -915,18 +1059,11 @@
       if (btn) btn.disabled = true;
       toast('Membuat PDF...', 'load');
       try {
-        const res = await rpc('apiBuatPdfBulanan', S.token, bulan);
-        if (res && res.url) {
-          window.open(res.url, '_blank');
-          toast('PDF berhasil dibuat, mulai mengunduh...', 'ok');
-        } else {
-          throw new Error('Server tidak mengembalikan URL PDF.');
-        }
+        const d = await rpc('apiDataLaporanBulanan', S.token, bulan);
+        await buatPdf(d, d.peng.namaMasjid);
+        toast('PDF diunduh', 'ok');
       } catch (e) {
-        const msg = (e.message || '').includes('DriveApp')
-          ? 'Izin Google Drive belum aktif. Jalankan fungsi tesOtorisasi sekali di editor Apps Script lalu setujui izin Drive.'
-          : e.message;
-        toast(msg, 'err');
+        toast(e.message, 'err');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -1003,8 +1140,8 @@
           </div>
           <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px">
             <button class="btn-cancel" style="text-align:left" onclick="resetPassword('${esc(u.username || '')}')">🔒 Ubah Password</button>
-            <button class="btn-cancel" style="text-align:left" onclick="go('pengaturan')">⚙️ Pengaturan Masjid & Rekening</button>
-            <button class="btn-cancel" style="text-align:left" onclick="go('pengguna')">👥 Kelola Pengguna</button>
+            ${u.role === 'admin' ? `<button class="btn-cancel" style="text-align:left" onclick="go('pengaturan')">⚙️ Pengaturan Masjid & Rekening</button>` : ''}
+            ${u.role === 'admin' ? `<button class="btn-cancel" style="text-align:left" onclick="go('pengguna')">👥 Kelola Pengguna</button>` : ''}
           </div>
           <button class="btn-primary-lg" style="margin-top:18px;background:#b91c1c" onclick="doLogout()">Keluar (Logout)</button>
         </div>`;
@@ -1032,7 +1169,7 @@
               <div class="fgrid">
                 <div class="fgroup">
                   <label>Tanggal Transaksi *</label>
-                  <input type="date" id="fTgl" value="${t ? t.tanggal : new Date().toISOString().slice(0, 10)}" required>
+                  <input type="date" id="fTgl" value="${t ? t.tanggal : hariIni()}" required>
                 </div>
                 <div class="fgroup">
                   <label>Kategori *</label>
@@ -1066,7 +1203,8 @@
     }
 
     function isiKategoriForm(jenis, selected) {
-      const list = jenis === 'Pemasukan' ? (S.peng.katMasuk || []) : (S.peng.katKeluar || []);
+      const list = [...(jenis === 'Pemasukan' ? (S.peng.katMasuk || []) : (S.peng.katKeluar || []))];
+      if (selected && !list.includes(selected)) list.push(selected);
       $('fKat').innerHTML = list.map(k => `<option value="${esc(k)}" ${k === selected ? 'selected' : ''}>${esc(k)}</option>`).join('');
     }
 
@@ -1074,6 +1212,9 @@
       e.preventDefault();
       const jml = Number(String($('fJml').value).replace(/[^\d]/g, ''));
       if (!jml || jml <= 0) return toast('Jumlah harus lebih dari 0', 'err');
+      const tombol = e.target.querySelector('[type=submit]');
+      if (tombol.disabled) return;
+      tombol.disabled = true;
       toast('Menyimpan...', 'load');
       try {
         const payload = {
@@ -1091,6 +1232,7 @@
         render();
       } catch (err) {
         toast(err.message, 'err');
+        tombol.disabled = false;
       }
       return false;
     }
@@ -1246,10 +1388,9 @@
     async function doLogout() {
       toast('Keluar...', 'load');
       try { await rpc('apiLogout', S.token); } catch (e) {}
-      S.token = ''; S.user = null; S.users = [];
-      sessionStorage.removeItem('kas_token');
-      $('appShell').classList.remove('active');
-      $('loginScreen').style.display = 'flex';
+      keluarSesi();
+      $('logPass').value = '';
+      tampil('landing');
       toast('Anda sudah keluar', 'ok');
     }
 
@@ -1275,7 +1416,9 @@
 
     function closeModal() { $('modalRoot').innerHTML = ''; }
 
-    boot();
+    tampil('landing');
+    if (S.token) boot();
+    else if (location.hash === '#warga') bukaWarga();
   </script>
 </body>
 </html>
