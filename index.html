@@ -438,6 +438,15 @@
       .aksi-hp.tampil { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
       .aksi-hp button { justify-content: center; padding: 13px; font-size: 14px; }
     }
+    #muat { position: fixed; inset: 0; z-index: 400; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(241,245,249,.94); color: #0f3d3e; font-weight: 700; }
+    #muat.tampil { display: flex; }
+    .putar, #toast.load::before { width: 46px; height: 46px; border-radius: 50%; border: 5px solid #cfe8e1; border-top-color: #12876f; animation: putar .8s linear infinite; }
+    #toast.load::before { content: ''; display: inline-block; width: 14px; height: 14px; border-width: 2px; margin-right: 8px; vertical-align: -2px; }
+    @keyframes putar { to { transform: rotate(360deg); } }
+    .rangka { height: 96px; border-radius: 16px; margin-bottom: 14px; background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%); background-size: 200% 100%; animation: kilau 1.2s linear infinite; }
+    @keyframes kilau { to { background-position: -200% 0; } }
+    .info-baru { text-align: center; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    @media (prefers-reduced-motion: reduce) { .rangka { animation: none; } .putar, #toast.load::before { animation-duration: 2.5s; } }
     button:focus-visible, input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
   </style>
 </head>
@@ -456,6 +465,7 @@
         <button class="btn-primary-lg" id="wargaUnduh" onclick="unduhWarga()">⬇ Unduh Laporan PDF</button>
         <div id="wargaIsi"></div>
       </div>
+      <div id="wargaTahun"></div>
     </div>
   </div>
 
@@ -549,7 +559,8 @@
 
   <nav class="bottom-nav" id="bottomNav"></nav>
   <div id="modalRoot"></div>
-  <div id="toast"></div>
+  <div id="toast" role="status"></div>
+  <div id="muat" role="status"><div class="putar"></div><span id="muatTeks">Memuat...</span></div>
 
   <script>
     const API = window.KAS_API_URL || '';
@@ -581,7 +592,7 @@
     function toast(msg, type = 'info') {
       const el = $('toast');
       clearTimeout(toastTimer);
-      el.className = (type === 'ok' || type === 'err' ? type : '') + ' show';
+      el.className = type + ' show';
       el.textContent = msg;
       if (type !== 'load') toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
@@ -603,6 +614,8 @@
     }
 
     function tampil(id) {
+      if (id !== 'warga') $('wargaTahun').innerHTML = '';
+      if (id !== 'appShell') $('content').innerHTML = '';
       $('warga').style.display = id === 'warga' ? 'block' : 'none';
       $('loginScreen').style.display = id === 'landing' || id === 'loginScreen' ? 'flex' : 'none';
       $('pilihan').style.display = id === 'landing' ? '' : 'none';
@@ -629,10 +642,11 @@
       else if (S.token) boot();
       else { tampil('loginScreen'); rpc('apiBoot', '').then(d => { S.peng = d.peng; pasangNama(S.peng.namaMasjid); }).catch(() => {}); }
     }
-    async function boot() {
-      toast('Memuat data...', 'load');
-      try {
-        const data = await rpc('apiBoot', S.token);
+    function muatLayar(teks) {
+      $('muatTeks').textContent = teks || '';
+      $('muat').classList.toggle('tampil', !!teks);
+    }
+    function pakaiData(data) {
         S.peng = data.peng || {};
         S.user = data.user || null;
         S.trx = Array.isArray(data.transaksi) ? data.transaksi : [];
@@ -649,10 +663,17 @@
           keluarSesi();
           tampil('loginScreen');
         }
+    }
+    async function boot() {
+      muatLayar('Memuat data kas...');
+      try {
+        pakaiData(await rpc('apiBoot', S.token));
       } catch (e) {
         toast(e.message, 'err');
         tampil('loginScreen');
         $('loginStatus').textContent = e.message;
+      } finally {
+        muatLayar('');
       }
     }
 
@@ -665,18 +686,33 @@
     }
     async function muatWarga() {
       const nomor = ++urutanWarga;
-      $('wargaLaporan').style.display = 'none';
-      $('wargaBeranda').textContent = 'Memuat data kas...';
-      try {
-        const d = await rpc('apiKasPublik');
-        if (nomor !== urutanWarga || S.user) return;
+      const tampilkan = (d, catatan) => {
         S.peng = d.peng; S.trx = d.transaksi; S.tutup = d.tutup || [];
         pasangNama(S.peng.namaMasjid);
         renderDashboard('wargaBeranda');
         rincianWarga();
+        $('wargaTahun').innerHTML = panelTahunan();
+        isiTahunan();
         $('wargaLaporan').style.display = '';
+        if (catatan) $('wargaBeranda').insertAdjacentHTML('afterbegin', `<div class="info-baru">${catatan}</div>`);
+      };
+      let simpanan = null;
+      try { simpanan = JSON.parse(localStorage.getItem('kas_publik')); } catch (e) {}
+      if (simpanan && simpanan.transaksi) tampilkan(simpanan, 'Data terakhir dibuka. Sedang memperbarui...');
+      else {
+        $('wargaLaporan').style.display = 'none';
+        $('wargaTahun').innerHTML = '';
+        $('wargaBeranda').innerHTML = '<div class="info-baru">Memuat data kas...</div>' + '<div class="rangka"></div>'.repeat(4);
+      }
+      try {
+        const d = await rpc('apiKasPublik');
+        if (nomor !== urutanWarga || S.user) return;
+        try { localStorage.setItem('kas_publik', JSON.stringify(d)); } catch (e) {}
+        tampilkan(d);
       } catch (e) {
-        if (nomor === urutanWarga) $('wargaBeranda').textContent = 'Gagal memuat: ' + e.message + ' Tekan Kembali, lalu coba lagi.';
+        if (nomor !== urutanWarga) return;
+        if (simpanan && simpanan.transaksi) { const i = document.querySelector('.info-baru'); if (i) i.textContent = 'Belum bisa memperbarui. Ini data terakhir dibuka.'; }
+        else $('wargaBeranda').textContent = 'Gagal memuat: ' + e.message + ' Tekan Kembali, lalu coba lagi.';
       }
     }
     function bulanTutup() { return S.tutup.reduce((m, x) => x.bulan > m ? x.bulan : m, ''); }
@@ -739,9 +775,12 @@
       e.onerror = () => { e.remove(); gagal(new Error('Pustaka PDF gagal dimuat. Cek internet.')); };
       document.head.appendChild(e);
     });
-    async function buatPdf(d, cfg) {
+    async function muatPustakaPdf() {
       if (!window.jspdf) await skrip('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
       if (!window.jspdf.jsPDF.API.autoTable) await skrip('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+    }
+    async function buatPdf(d, cfg) {
+      await muatPustakaPdf();
       const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
       const [thn, bln] = d.bulan.split('-');
       const periode = BLN[bln - 1] + ' ' + thn;
@@ -820,6 +859,121 @@
       }
       pdf.save('Laporan_Kas_' + thn + '-' + bln + '.pdf');
     }
+    /* ===== LAPORAN TAHUNAN ===== */
+    function dataTahun(th) {
+      const kini = hariIni().slice(0, 7);
+      const list = S.trx.filter(t => t.tanggal.startsWith(th + '-')).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const bulan = BLN.map((nama, i) => Object.assign({ nama, ym: th + '-' + String(i + 1).padStart(2, '0') }))
+        .filter(b => b.ym <= kini || list.some(t => t.tanggal.startsWith(b.ym)))
+        .map(b => Object.assign(b, hitungBulan(b.ym)));
+      const masuk = bulan.reduce((a, b) => a + b.masuk, 0), keluar = bulan.reduce((a, b) => a + b.keluar, 0);
+      const awal = bulan.length ? bulan[0].saldoAwal : 0;
+      const k = {};
+      list.forEach(t => { const id = t.jenis + '|' + t.kategori; k[id] = (k[id] || 0) + t.jumlah; });
+      const rekap = Object.keys(k).sort().map(id => [...id.split('|'), k[id]]);
+      return { th, list, bulan, masuk, keluar, awal, akhir: awal + masuk - keluar, rekap, ditutup: bulanTutup() >= th + '-12' };
+    }
+    function panelTahunan() {
+      const kini = Number(hariIni().slice(0, 4));
+      const awal = Math.min(kini, ...S.trx.map(t => Number(t.tanggal.slice(0, 4))));
+      if (!S.tahunLap) S.tahunLap = String(kini);
+      return `<div class="panel"><div class="panel-head"><h3>Laporan Tahunan</h3></div>
+        <select aria-label="Pilih tahun" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font-size:15px;margin-bottom:10px" onchange="S.tahunLap=this.value;isiTahunan()">
+          ${Array.from({ length: kini - awal + 1 }, (_, i) => String(kini - i)).map(y => `<option ${y === S.tahunLap ? 'selected' : ''}>${y}</option>`).join('')}
+        </select>
+        <button class="btn-primary-lg" id="btnTahunan" onclick="unduhTahunan()">⬇ Unduh Laporan Tahunan PDF</button>
+        <div id="isiTahun"></div></div>`;
+    }
+    function isiTahunan() {
+      const d = dataTahun(S.tahunLap);
+      $('isiTahun').innerHTML = `
+        <div class="item" style="margin-top:8px"><span>Saldo awal tahun</span><b>${rp(d.awal)}</b></div>
+        <div class="item"><span>Total pemasukan</span><b style="color:#15803d">+ ${rp(d.masuk)}</b></div>
+        <div class="item"><span>Total pengeluaran</span><b style="color:#be123c">- ${rp(d.keluar)}</b></div>
+        <div class="item"><span>Saldo akhir</span><b>${rp(d.akhir)}</b></div>
+        <h3 style="margin-top:16px;font-size:14px">Per bulan</h3>` +
+        d.bulan.map(b => `<div class="item"><div>${b.nama}<small>Masuk ${rp(b.masuk)}, keluar ${rp(b.keluar)}</small></div><b>${rp(b.saldoAkhir)}</b></div>`).join('');
+    }
+    async function unduhTahunan() {
+      const btn = $('btnTahunan'); btn.disabled = true;
+      try { await pdfTahunan(dataTahun(S.tahunLap), S.peng); }
+      catch (e) { toast(e.message, 'err'); }
+      finally { btn.disabled = false; }
+    }
+    async function pdfTahunan(d, cfg) {
+      await muatPustakaPdf();
+      const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+      const hijau = [15, 61, 62], M = 15, KANAN = 195;
+      const masjid = String(cfg.namaMasjid || 'Masjid');
+      const tengah = (teks, y, ukuran, tebal) => {
+        pdf.setFont('helvetica', tebal ? 'bold' : 'normal'); pdf.setFontSize(ukuran);
+        pdf.text(teks, 105, y, { align: 'center' });
+      };
+      const kop = () => {
+        tengah(masjid.toUpperCase(), 17, 16, true);
+        if (cfg.alamat) tengah(cfg.alamat, 23, 9);
+        pdf.setDrawColor(...hijau); pdf.setLineWidth(0.9); pdf.line(M, 27, KANAN, 27);
+        pdf.setLineWidth(0.2); pdf.line(M, 28.2, KANAN, 28.2);
+      };
+      let y;
+      const tabel = (judul, opsi, mulaiAngka) => {
+        if (y > 245) { pdf.addPage(); y = 20; }
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); pdf.text(judul, M, y);
+        pdf.autoTable(Object.assign({ startY: y + 2.5, theme: 'grid', margin: { left: M, right: M, bottom: 18 },
+          styles: { fontSize: 9, cellPadding: 2, lineColor: [200, 208, 214], textColor: [20, 30, 35] },
+          headStyles: { fillColor: hijau, textColor: 255 }, footStyles: { fillColor: [230, 244, 241], textColor: [20, 30, 35] },
+          showFoot: 'lastPage', rowPageBreak: 'avoid',
+          didParseCell: c => { if (c.column.index >= mulaiAngka) c.cell.styles.halign = 'right'; } }, opsi));
+        y = pdf.lastAutoTable.finalY + 9;
+      };
+
+      kop();
+      tengah('LAPORAN KEUANGAN TAHUNAN ' + d.th, 36, 13, true);
+      tengah(d.ditutup ? 'Status: sudah tutup buku' : 'Status: SEMENTARA, belum tutup buku sampai Desember', 42, 9);
+      y = 50;
+      tabel('A. Ringkasan', { body: [['Saldo awal tahun', rp(d.awal)], ['Total pemasukan', rp(d.masuk)],
+        ['Total pengeluaran', rp(d.keluar)], ['Saldo akhir', rp(d.akhir)]] }, 1);
+      tabel('B. Rekap per Bulan', { head: [['Bulan', 'Saldo Awal', 'Pemasukan', 'Pengeluaran', 'Saldo Akhir']],
+        body: d.bulan.map(b => [b.nama, rp(b.saldoAwal), rp(b.masuk), rp(b.keluar), rp(b.saldoAkhir)]),
+        foot: [['Jumlah', rp(d.awal), rp(d.masuk), rp(d.keluar), rp(d.akhir)]] }, 1);
+      if (d.rekap.length) tabel('C. Rekap per Kategori', { head: [['Jenis', 'Kategori', 'Jumlah']],
+        body: d.rekap.map(r => [r[0], r[1], rp(r[2])]) }, 2);
+
+      // Lembar pengesahan di halaman sendiri
+      pdf.addPage(); kop();
+      tengah('LEMBAR PENGESAHAN', 40, 14, true);
+      tengah('Laporan Keuangan Tahun ' + d.th, 47, 11);
+      pdf.setFontSize(11);
+      pdf.text(pdf.splitTextToSize('Laporan keuangan ' + masjid + ' tahun ' + d.th + ' dengan rincian di bawah ini telah dibuat, diperiksa, dan disahkan.', 180), M, 60);
+      y = 72;
+      tabel('Ringkasan yang disahkan', { body: [['Saldo awal tahun', rp(d.awal)], ['Total pemasukan', rp(d.masuk)],
+        ['Total pengeluaran', rp(d.keluar)], ['Saldo akhir', rp(d.akhir)]] }, 1);
+      const hari = new Date();
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10);
+      pdf.text((cfg.tempat || '....................') + ', ........................ ' + hari.getFullYear(), KANAN, y + 4, { align: 'right' });
+      const ttd = (x, atas, jabatan, nama, pos) => {
+        pdf.text(atas, x, pos, { align: 'center' }); pdf.text(jabatan, x, pos + 5, { align: 'center' });
+        pdf.text('( ' + (nama || '................................') + ' )', x, pos + 33, { align: 'center' });
+      };
+      ttd(48, 'Dibuat oleh,', 'Bendahara', cfg.bendahara, y + 16);
+      ttd(162, 'Diperiksa oleh,', 'Pemeriksa', cfg.pemeriksa, y + 16);
+      ttd(105, 'Mengetahui dan mengesahkan,', 'Ketua DKM', cfg.ketua, y + 62);
+
+      if (d.list.length) {
+        pdf.addPage(); y = 20;
+        tabel('Lampiran: Rincian Transaksi ' + d.th, { head: [['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Jumlah']],
+          body: d.list.map(t => [t.tanggal.split('-').reverse().join('-'), t.jenis, t.kategori, t.keterangan, rp(t.jumlah)]),
+          columnStyles: { 0: { cellWidth: 23 }, 1: { cellWidth: 25 }, 4: { cellWidth: 30 } } }, 4);
+      }
+      const n = pdf.getNumberOfPages();
+      for (let h = 1; h <= n; h++) {
+        pdf.setPage(h); pdf.setFontSize(8); pdf.setTextColor(110);
+        pdf.text('Laporan Tahunan ' + d.th + ', ' + masjid, M, 288);
+        pdf.text('Halaman ' + h + ' dari ' + n, KANAN, 288, { align: 'right' });
+      }
+      pdf.save('Laporan_Tahunan_' + d.th + '.pdf');
+    }
+
     async function unduhWarga() {
       const btn = $('wargaUnduh'); btn.disabled = true;
       try { await buatPdf(dataBulan($('wargaBulan').value), S.peng); }
@@ -1171,7 +1325,9 @@
             Klik <strong>Unduh Laporan PDF</strong> untuk mengunduh laporan resmi periode ${BLN[Number(bln) - 1]} ${thn}.
           </p>
         </div>
+        ${panelTahunan()}
       `;
+      isiTahunan();
     }
 
     async function unduhPdfBulanan(bulan) {
@@ -1495,18 +1651,20 @@
       e.preventDefault();
       const btn = $('btnLogin'), st = $('loginStatus');
       btn.disabled = true; st.textContent = '';
-      toast('Memeriksa akun...', 'load');
+      muatLayar('Memeriksa akun...');
       try {
         const res = await rpc('apiLogin', $('logUser').value.trim(), $('logPass').value);
-        S.token = res.token; S.user = res.user; S.users = res.pengguna || [];
+        S.token = res.token;
         sessionStorage.setItem('kas_token', S.token);
-        toast('Berhasil masuk', 'ok');
-        boot();
+        $('logPass').value = '';
+        if (res.transaksi) { pakaiData(res); toast('Berhasil masuk', 'ok'); }
+        else await boot();
       } catch (err) {
         st.textContent = err.message;
         toast(err.message, 'err');
       } finally {
         btn.disabled = false;
+        muatLayar('');
       }
       return false;
     }
