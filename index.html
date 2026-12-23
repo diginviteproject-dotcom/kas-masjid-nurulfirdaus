@@ -558,6 +558,7 @@
     }
     const S = {
       token: sessionStorage.getItem('kas_token') || '',
+      tutup: [],
       user: null, peng: {}, trx: [], users: [],
       tab: 'dashboard',
       filterJenis: 'all', filterKat: 'all', filterBulan: '', search: '',
@@ -627,6 +628,7 @@
         S.user = data.user || null;
         S.trx = Array.isArray(data.transaksi) ? data.transaksi : [];
         S.users = data.pengguna || [];
+        S.tutup = data.tutup || [];
         pasangNama(S.peng.namaMasjid);
         $('toast').classList.remove('show');
         if (S.user) {
@@ -659,7 +661,7 @@
       try {
         const d = await rpc('apiKasPublik');
         if (nomor !== urutanWarga || S.user) return;
-        S.peng = d.peng; S.trx = d.transaksi;
+        S.peng = d.peng; S.trx = d.transaksi; S.tutup = d.tutup || [];
         pasangNama(S.peng.namaMasjid);
         renderDashboard('wargaBeranda');
         rincianWarga();
@@ -668,10 +670,47 @@
         if (nomor === urutanWarga) $('wargaBeranda').textContent = 'Gagal memuat: ' + e.message + ' Tekan Kembali, lalu coba lagi.';
       }
     }
+    function bulanTutup() { return S.tutup.reduce((m, x) => x.bulan > m ? x.bulan : m, ''); }
+    function panelTutup(ym) {
+      const k = bulanTutup(), rec = S.tutup.find(x => x.bulan === ym), terkunci = ym <= k;
+      const admin = S.user && S.user.role === 'admin';
+      let isi = terkunci ? '<p>🔒 Sudah ditutup.</p>' : '<p>Belum ditutup.</p>';
+      if (rec) {
+        isi += `<p>Ditutup oleh ${esc(rec.oleh)}. Uang nyata ${rp(rec.uangNyata)}, selisih ${rp(rec.selisih)}. ${esc(rec.catatan)}</p>`;
+        if (rec.saldoAkhir !== hitungBulan(ym).saldoAkhir) isi += '<p style="color:var(--red)">⚠ Saldo berubah sejak ditutup. Periksa sheet Transaksi.</p>';
+      }
+      if (admin && !terkunci && ym < hariIni().slice(0, 7)) isi += `<button class="btn-save" onclick="tutupBuku('${ym}')">Tutup buku bulan ini</button>`;
+      if (admin && k) isi += `<button class="btn-cancel" style="margin-top:8px" onclick="bukaBuku()">Buka kembali ${k}</button>`;
+      return `<div class="panel"><div class="panel-head"><h3>Tutup Buku</h3></div>${isi}</div>`;
+    }
+    async function tutupBuku(ym) {
+      const saldo = hitungBulan(ym).saldoAkhir;
+      const isian = prompt('Saldo sistem ' + rp(saldo) + '.\nHitung uang tunai + saldo bank per akhir ' + ym + '. Tulis jumlahnya (angka):');
+      if (isian === null) return;
+      const angka = isian.replace(/[^\d]/g, '');
+      if (!angka) return toast('Isi dengan angka', 'err');
+      let catatan = '';
+      if (Number(angka) !== saldo) {
+        catatan = prompt('Ada selisih ' + rp(Number(angka) - saldo) + '. Tulis penjelasan:');
+        if (catatan === null) return;
+      }
+      if (!confirm('Tutup buku sampai ' + ym + '? Transaksi bulan itu dan sebelumnya akan dikunci.')) return;
+      toast('Menutup buku...', 'load');
+      try { S.tutup = await rpc('apiTutupBuku', S.token, ym, Number(angka), catatan); toast('Buku ditutup', 'ok'); render(); }
+      catch (e) { toast(e.message, 'err'); }
+    }
+    async function bukaBuku() {
+      const alasan = prompt('Alasan membuka kembali buku:');
+      if (!alasan) return;
+      toast('Membuka buku...', 'load');
+      try { S.tutup = await rpc('apiBukaBuku', S.token, alasan); toast('Buku dibuka kembali', 'ok'); render(); }
+      catch (e) { toast(e.message, 'err'); }
+    }
+
     function dataBulan(bulan) {
       const list = S.trx.filter(t => t.tanggal.startsWith(bulan + '-')).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
       const r = hitungBulan(bulan);
-      return { bulan, saldoAwal: r.saldoAwal, totalMasuk: r.masuk, totalKeluar: r.keluar, saldoAkhir: r.saldoAkhir,
+      return { bulan, ditutup: bulan <= bulanTutup(), saldoAwal: r.saldoAwal, totalMasuk: r.masuk, totalKeluar: r.keluar, saldoAkhir: r.saldoAkhir,
         masukList: list.filter(t => t.jenis === 'Pemasukan'), keluarList: list.filter(t => t.jenis === 'Pengeluaran') };
     }
     function rincianWarga() {
@@ -691,30 +730,90 @@
       e.onerror = () => { e.remove(); gagal(new Error('Pustaka PDF gagal dimuat. Cek internet.')); };
       document.head.appendChild(e);
     });
-    async function buatPdf(d, nama) {
+    async function buatPdf(d, cfg) {
       if (!window.jspdf) await skrip('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
       if (!window.jspdf.jsPDF.API.autoTable) await skrip('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
-      const pdf = new window.jspdf.jsPDF();
+      const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
       const [thn, bln] = d.bulan.split('-');
-      const hijau = { fillColor: [11, 90, 54] };
-      pdf.setFontSize(16); pdf.text(nama, 105, 15, { align: 'center' });
-      pdf.setFontSize(11); pdf.text('Laporan Keuangan ' + BLN[bln - 1] + ' ' + thn, 105, 22, { align: 'center' });
-      pdf.autoTable({ startY: 28, body: [['Saldo Awal', rp(d.saldoAwal)], ['Total Pemasukan', rp(d.totalMasuk)],
-        ['Total Pengeluaran', rp(d.totalKeluar)], ['Saldo Akhir', rp(d.saldoAkhir)]], columnStyles: { 1: { halign: 'right' } } });
-      [['Pemasukan', d.masukList, d.totalMasuk], ['Pengeluaran', d.keluarList, d.totalKeluar]].forEach(([judul, list, total]) =>
-        pdf.autoTable({ head: [['Tanggal', 'Kategori', 'Keterangan ' + judul, 'Nominal']], headStyles: hijau,
-          body: list.map(t => [t.tanggal, t.kategori, t.keterangan, rp(t.jumlah)]),
-          foot: [['', '', 'Total ' + judul, rp(total)]], footStyles: hijau, showFoot: 'lastPage',
-          columnStyles: { 3: { halign: 'right' } } }));
-      let y = pdf.lastAutoTable.finalY + 16;
-      if (y > 250) { pdf.addPage(); y = 25; }
-      pdf.text('Mengetahui,', 30, y); pdf.text('Ketua Takmir', 30, y + 6); pdf.text('Bendahara', 140, y + 6);
-      pdf.text('(..............................)', 30, y + 32); pdf.text('(..............................)', 140, y + 32);
+      const periode = BLN[bln - 1] + ' ' + thn;
+      const tgl = t => { const [y, m, h] = t.split('-'); return Number(h) + ' ' + BLN_SHORT[m - 1] + ' ' + y; };
+      const hijau = [15, 61, 62], M = 15, KANAN = 195;
+      const tengah = (teks, y, ukuran, tebal) => {
+        pdf.setFont('helvetica', tebal ? 'bold' : 'normal'); pdf.setFontSize(ukuran);
+        pdf.text(teks, 105, y, { align: 'center' });
+      };
+
+      // Kop surat
+      tengah(String(cfg.namaMasjid || 'Masjid').toUpperCase(), 17, 16, true);
+      if (cfg.alamat) tengah(cfg.alamat, 23, 9);
+      pdf.setDrawColor(...hijau); pdf.setLineWidth(0.9); pdf.line(M, 27, KANAN, 27);
+      pdf.setLineWidth(0.2); pdf.line(M, 28.2, KANAN, 28.2);
+      tengah('LAPORAN KEUANGAN BULANAN', 36, 13, true);
+      tengah('Periode ' + periode, 42, 11);
+      tengah(d.ditutup ? 'Status: sudah tutup buku' : 'Status: SEMENTARA, belum tutup buku', 47, 9);
+
+      let y = 54;
+      const judulBagian = teks => {
+        if (y > 250) { pdf.addPage(); y = 20; }
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); pdf.text(teks, M, y); y += 2.5;
+      };
+      const tabel = opsi => {
+        pdf.autoTable(Object.assign({ startY: y, theme: 'grid', margin: { left: M, right: M, bottom: 18 },
+          styles: { fontSize: 9.5, cellPadding: 2.2, lineColor: [200, 208, 214], textColor: [20, 30, 35] },
+          headStyles: { fillColor: hijau, textColor: 255 },
+          footStyles: { fillColor: [230, 244, 241], textColor: [20, 30, 35], fontStyle: 'bold' },
+          showFoot: 'lastPage', rowPageBreak: 'avoid' }, opsi));
+        y = pdf.lastAutoTable.finalY + 9;
+      };
+      const kanan = kolom => ({ didParseCell: c => { if (c.column.index === kolom) c.cell.styles.halign = 'right'; } });
+
+      judulBagian('A. Ringkasan');
+      tabel(Object.assign({ body: [['Saldo awal bulan', rp(d.saldoAwal)], ['Total pemasukan', rp(d.totalMasuk)],
+        ['Total pengeluaran', rp(d.totalKeluar)], ['Saldo akhir bulan', rp(d.saldoAkhir)]],
+        didParseCell: c => { if (c.column.index === 1) c.cell.styles.halign = 'right'; if (c.row.index === 3) c.cell.styles.fontStyle = 'bold'; } }));
+
+      [['B. Rincian Pemasukan', d.masukList, d.totalMasuk, 'pemasukan'], ['C. Rincian Pengeluaran', d.keluarList, d.totalKeluar, 'pengeluaran']]
+        .forEach(([judul, list, total, jenis]) => {
+          judulBagian(judul);
+          tabel(Object.assign({ head: [['No', 'Tanggal', 'Kategori', 'Keterangan', 'Jumlah']],
+            body: list.length ? list.map((t, i) => [i + 1, tgl(t.tanggal), t.kategori, t.keterangan, rp(t.jumlah)])
+              : [[{ content: 'Tidak ada ' + jenis, colSpan: 5, styles: { halign: 'center' } }]],
+            foot: [[{ content: 'Total ' + jenis, colSpan: 4 }, { content: rp(total), styles: { halign: 'right' } }]],
+            columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 25 }, 2: { cellWidth: 32 }, 4: { cellWidth: 32 } } }, kanan(4)));
+        });
+
+      const rekap = [];
+      [['Pemasukan', d.masukList], ['Pengeluaran', d.keluarList]].forEach(([jenis, list]) => {
+        const k = {};
+        list.forEach(t => k[t.kategori] = (k[t.kategori] || 0) + t.jumlah);
+        Object.keys(k).forEach(n => rekap.push([jenis, n, rp(k[n])]));
+      });
+      if (rekap.length) { judulBagian('D. Rekap per Kategori'); tabel(Object.assign({ head: [['Jenis', 'Kategori', 'Jumlah']], body: rekap }, kanan(2))); }
+
+      // Pengesahan: tidak boleh terpotong halaman
+      if (y > 215) { pdf.addPage(); y = 25; }
+      const hari = new Date();
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10);
+      pdf.text((cfg.tempat || '....................') + ', ' + hari.getDate() + ' ' + BLN[hari.getMonth()] + ' ' + hari.getFullYear(), KANAN, y, { align: 'right' });
+      const ttd = (x, atas, jabatan, nama, posisi) => {
+        pdf.text(atas, x, posisi, { align: 'center' }); pdf.text(jabatan, x, posisi + 5, { align: 'center' });
+        pdf.text('( ' + (nama || '................................') + ' )', x, posisi + 30, { align: 'center' });
+      };
+      ttd(48, 'Dibuat oleh,', 'Bendahara', cfg.bendahara, y + 9);
+      ttd(162, 'Diperiksa oleh,', 'Pemeriksa', cfg.pemeriksa, y + 9);
+      ttd(105, 'Mengetahui dan mengesahkan,', 'Ketua DKM', cfg.ketua, y + 46);
+
+      const n = pdf.getNumberOfPages();
+      for (let h = 1; h <= n; h++) {
+        pdf.setPage(h); pdf.setFontSize(8); pdf.setTextColor(110);
+        pdf.text('Laporan Kas ' + (cfg.namaMasjid || '') + ', ' + periode, M, 288);
+        pdf.text('Halaman ' + h + ' dari ' + n, KANAN, 288, { align: 'right' });
+      }
       pdf.save('Laporan_Kas_' + thn + '-' + bln + '.pdf');
     }
     async function unduhWarga() {
       const btn = $('wargaUnduh'); btn.disabled = true;
-      try { await buatPdf(dataBulan($('wargaBulan').value), S.peng.namaMasjid); }
+      try { await buatPdf(dataBulan($('wargaBulan').value), S.peng); }
       catch (e) { toast(e.message, 'err'); }
       finally { btn.disabled = false; }
     }
@@ -1032,6 +1131,8 @@
           </button>
         </div>
 
+        ${panelTutup(ym)}
+
         <div class="rep-cards">
           <div class="rep-mini"><small>Saldo Awal</small><strong>${rp(r.saldoAwal)}</strong></div>
           <div class="rep-mini in"><small>Total Pemasukan</small><strong>+ ${rp(r.masuk)}</strong></div>
@@ -1069,7 +1170,7 @@
       toast('Membuat PDF...', 'load');
       try {
         const d = await rpc('apiDataLaporanBulanan', S.token, bulan);
-        await buatPdf(d, d.peng.namaMasjid);
+        await buatPdf(d, d.peng);
         toast('PDF diunduh', 'ok');
       } catch (e) {
         toast(e.message, 'err');
@@ -1126,6 +1227,11 @@
               <div class="fgroup full"><label>Atas Nama</label><input id="setAtas" value="${esc(p.atasNama || '')}"></div>
               <div class="fgroup full"><label>Kategori Pemasukan (pisah koma)</label><input id="setKM" value="${esc((p.katMasuk || []).join(', '))}"></div>
               <div class="fgroup full"><label>Kategori Pengeluaran (pisah koma)</label><input id="setKK" value="${esc((p.katKeluar || []).join(', '))}"></div>
+              <div class="fgroup full"><label>Alamat Masjid (kop laporan)</label><input id="setAlamat" value="${esc(p.alamat || '')}"></div>
+              <div class="fgroup"><label>Tempat tanda tangan (kota)</label><input id="setTempat" value="${esc(p.tempat || '')}"></div>
+              <div class="fgroup"><label>Nama Ketua DKM</label><input id="setKetua" value="${esc(p.ketua || '')}"></div>
+              <div class="fgroup"><label>Nama Bendahara</label><input id="setBdh" value="${esc(p.bendahara || '')}"></div>
+              <div class="fgroup"><label>Nama Pemeriksa</label><input id="setPeriksa" value="${esc(p.pemeriksa || '')}"></div>
             </div>
             <div class="modal-foot" style="justify-content:flex-start">
               <button type="submit" class="btn-save">Simpan Pengaturan</button>
@@ -1274,10 +1380,11 @@
     }
 
     async function hapusTrx(id) {
-      if (!confirm('Hapus transaksi ini secara permanen?')) return;
+      const alasan = prompt('Hapus transaksi ini? Tulis alasannya:');
+      if (!alasan) return;
       toast('Menghapus...', 'load');
       try {
-        S.trx = await rpc('apiHapusTransaksi', S.token, id);
+        S.trx = await rpc('apiHapusTransaksi', S.token, id, alasan);
         toast('Transaksi dihapus', 'ok');
         render();
       } catch (err) {
@@ -1413,7 +1520,9 @@
           noRekening: $('setRek').value.trim(),
           atasNama: $('setAtas').value.trim(),
           katMasuk: $('setKM').value.trim(),
-          katKeluar: $('setKK').value.trim()
+          katKeluar: $('setKK').value.trim(),
+          alamat: $('setAlamat').value, tempat: $('setTempat').value, ketua: $('setKetua').value,
+          bendahara: $('setBdh').value, pemeriksa: $('setPeriksa').value
         });
         toast('Pengaturan berhasil disimpan', 'ok');
         boot();
