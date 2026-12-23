@@ -433,6 +433,11 @@
     .btn-garis { width: 100%; padding: 13px; border-radius: 12px; border: 1px solid var(--teal); background: #fff; color: #0f3d3e; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-top: 10px; }
     .btn-primary-lg:disabled { opacity: .5; }
     #toast:not(.show) { visibility: hidden; }
+    .aksi-hp { display: none; }
+    @media (max-width: 900px) {
+      .aksi-hp.tampil { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .aksi-hp button { justify-content: center; padding: 13px; font-size: 14px; }
+    }
     button:focus-visible, input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
   </style>
 </head>
@@ -534,6 +539,10 @@
         <div class="topbar-right" id="topActions"></div>
       </div>
 
+      <div class="aksi-hp" id="aksiHp">
+        <button class="btn-add-in" onclick="openFormTransaksi(null,'Pemasukan')">＋ Pemasukan</button>
+        <button class="btn-add-out" onclick="openFormTransaksi(null,'Pengeluaran')">－ Pengeluaran</button>
+      </div>
       <div id="content"></div>
     </main>
   </div>
@@ -862,6 +871,7 @@
       const [t, s] = titles[S.tab] || ['Dashboard', ''];
       $('topTitle').textContent = t;
       $('topSub').textContent = s;
+      $('aksiHp').classList.toggle('tampil', S.tab === 'dashboard' || S.tab === 'transaksi');
 
       if (S.tab === 'dashboard' || S.tab === 'transaksi') {
         $('topActions').innerHTML = `
