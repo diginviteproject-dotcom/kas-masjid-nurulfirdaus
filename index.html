@@ -421,7 +421,7 @@
     }
 
     .layar { display: none; min-height: 100vh; min-height: 100dvh; background: var(--bg); }
-    .kolom { max-width: 640px; margin: 0 auto; padding: 0 14px 28px; }
+    .kolom { max-width: 960px; margin: 0 auto; padding: 0 14px 28px; }
     .kepala-warga { background: linear-gradient(135deg, #0c3557, #164e8c); color: #fff; padding: 14px 16px 18px; border-radius: 0 0 22px 22px; margin: 0 -14px 16px; }
     .kepala-warga h2 { font-size: 18px; }
     .kembali { border: none; background: none; color: inherit; font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 0; }
@@ -444,9 +444,13 @@
         <button class="kembali" onclick="tampil('landing')">‹ Kembali</button>
         <h2 class="nama-masjid">Masjid Nurul Firdaus</h2>
       </div>
-      <input type="month" id="wargaBulan" aria-label="Pilih bulan" onchange="muatWarga()">
-      <div id="wargaIsi" aria-live="polite"></div>
-      <button class="btn-primary-lg" id="wargaUnduh" onclick="unduhWarga()" disabled>⬇ Unduh Laporan PDF</button>
+      <div id="wargaBeranda" aria-live="polite"></div>
+      <div class="panel" id="wargaLaporan" style="display:none">
+        <div class="panel-head"><h3>Laporan Bulanan</h3></div>
+        <input type="month" id="wargaBulan" aria-label="Pilih bulan" onchange="rincianWarga()">
+        <button class="btn-primary-lg" id="wargaUnduh" onclick="unduhWarga()">⬇ Unduh Laporan PDF</button>
+        <div id="wargaIsi"></div>
+      </div>
     </div>
   </div>
 
@@ -642,38 +646,42 @@
     }
 
     /* ===== HALAMAN WARGA ===== */
-    let dataWarga = null, urutanWarga = 0;
+    let urutanWarga = 0;
     function bukaWarga() {
       tampil('warga');
       if (!$('wargaBulan').value) $('wargaBulan').value = hariIni().slice(0, 7);
       muatWarga();
     }
     async function muatWarga() {
-      const nomor = ++urutanWarga, ym = $('wargaBulan').value;
-      dataWarga = null;
-      $('wargaUnduh').disabled = true;
-      if (!ym) { $('wargaIsi').textContent = 'Pilih bulan dulu.'; return; }
-      $('wargaIsi').textContent = 'Memuat data kas...';
+      const nomor = ++urutanWarga;
+      $('wargaLaporan').style.display = 'none';
+      $('wargaBeranda').textContent = 'Memuat data kas...';
       try {
-        const d = await rpc('apiLaporanPublik', ym);
-        if (nomor !== urutanWarga) return;
-        dataWarga = d;
-        pasangNama(d.namaMasjid);
-        const daftar = (list, tanda, warna) => list.length ? '<div>' + list.map(t =>
-          `<div class="item"><div>${esc(t.keterangan)}<small>${esc(t.tanggal)}, ${esc(t.kategori)}</small></div><b style="color:${warna}">${tanda} ${rp(t.jumlah)}</b></div>`).join('') + '</div>'
-          : '<p>Belum ada catatan bulan ini.</p>';
-        $('wargaIsi').innerHTML = `
-          <div class="stats-grid">
-            <div class="stat-card balance"><div class="lbl">Saldo Akhir Bulan</div><div class="val">${rp(d.saldoAkhir)}</div><div class="sub">Saldo awal ${rp(d.saldoAwal)}</div></div>
-            <div class="stat-card in-card"><div class="lbl">Pemasukan</div><div class="val">+ ${rp(d.totalMasuk)}</div></div>
-            <div class="stat-card out-card"><div class="lbl">Pengeluaran</div><div class="val">- ${rp(d.totalKeluar)}</div></div>
-          </div>
-          <div class="panel"><div class="panel-head"><h3>Rincian Pemasukan</h3></div>${daftar(d.masukList, '+', '#15803d')}</div>
-          <div class="panel"><div class="panel-head"><h3>Rincian Pengeluaran</h3></div>${daftar(d.keluarList, '-', '#be123c')}</div>`;
-        $('wargaUnduh').disabled = false;
+        const d = await rpc('apiKasPublik');
+        if (nomor !== urutanWarga || S.user) return;
+        S.peng = d.peng; S.trx = d.transaksi;
+        pasangNama(S.peng.namaMasjid);
+        renderDashboard('wargaBeranda');
+        rincianWarga();
+        $('wargaLaporan').style.display = '';
       } catch (e) {
-        if (nomor === urutanWarga) $('wargaIsi').textContent = 'Gagal memuat: ' + e.message + ' Pilih ulang bulan atau tekan Kembali, lalu coba lagi.';
+        if (nomor === urutanWarga) $('wargaBeranda').textContent = 'Gagal memuat: ' + e.message + ' Tekan Kembali, lalu coba lagi.';
       }
+    }
+    function dataBulan(bulan) {
+      const list = S.trx.filter(t => t.tanggal.startsWith(bulan + '-')).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const r = hitungBulan(bulan);
+      return { bulan, saldoAwal: r.saldoAwal, totalMasuk: r.masuk, totalKeluar: r.keluar, saldoAkhir: r.saldoAkhir,
+        masukList: list.filter(t => t.jenis === 'Pemasukan'), keluarList: list.filter(t => t.jenis === 'Pengeluaran') };
+    }
+    function rincianWarga() {
+      const ym = $('wargaBulan').value;
+      $('wargaUnduh').disabled = !ym;
+      if (!ym) { $('wargaIsi').textContent = 'Pilih bulan dulu.'; return; }
+      const d = dataBulan(ym);
+      const daftar = (judul, list, total, tanda, warna) => `<h3 style="margin-top:18px;font-size:14px">${judul}: ${rp(total)}</h3>` +
+        (list.map(t => `<div class="item"><div>${esc(t.keterangan)}<small>${t.tanggal}, ${esc(t.kategori)}</small></div><b style="color:${warna}">${tanda} ${rp(t.jumlah)}</b></div>`).join('') || '<p>Belum ada catatan.</p>');
+      $('wargaIsi').innerHTML = daftar('Pemasukan', d.masukList, d.totalMasuk, '+', '#15803d') + daftar('Pengeluaran', d.keluarList, d.totalKeluar, '-', '#be123c');
     }
 
     /* ===== PDF dibuat di perangkat, pustaka dimuat saat dibutuhkan ===== */
@@ -706,9 +714,9 @@
     }
     async function unduhWarga() {
       const btn = $('wargaUnduh'); btn.disabled = true;
-      try { await buatPdf(dataWarga, dataWarga.namaMasjid); }
+      try { await buatPdf(dataBulan($('wargaBulan').value), S.peng.namaMasjid); }
       catch (e) { toast(e.message, 'err'); }
-      finally { btn.disabled = !dataWarga; }
+      finally { btn.disabled = false; }
     }
 
     function renderNav() {
@@ -809,14 +817,15 @@
       return arr;
     }
 
-    function renderDashboard() {
+    function renderDashboard(wadah = 'content') {
+      const publik = wadah !== 'content';
       const blnIni = hariIni().slice(0, 7);
       const r = hitungBulan(blnIni);
       const tren = tren6Bulan();
       const terbaru = [...S.trx].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 4);
       const rek = `${S.peng.namaBank || '-'} ${S.peng.noRekening || ''}`.trim();
 
-      $('content').innerHTML = `
+      $(wadah).innerHTML = `
         <div class="stats-grid">
           <div class="stat-card balance" title="Total saldo kas">
             <div class="lbl">Total Saldo Kas</div>
@@ -866,7 +875,7 @@
           <div class="panel">
             <div class="panel-head">
               <h3>Transaksi Terbaru</h3>
-              <button class="act-icon detail" title="Lihat Semua" onclick="go('transaksi')">→</button>
+              ${publik ? '' : `<button class="act-icon detail" title="Lihat Semua" onclick="go('transaksi')">→</button>`}
             </div>
             <div style="display:flex;flex-direction:column;gap:10px">
               ${terbaru.map(t => {
