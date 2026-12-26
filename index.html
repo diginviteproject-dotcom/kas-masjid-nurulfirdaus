@@ -447,6 +447,9 @@
     @keyframes kilau { to { background-position: -200% 0; } }
     .info-baru { text-align: center; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
     @media (prefers-reduced-motion: reduce) { .rangka { animation: none; } .putar, #toast.load::before { animation-duration: 2.5s; } }
+    .table-wrap.tetap { display: block; }
+    .kepala-warga { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .ikon-login { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); background: rgba(255,255,255,.2); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     button:focus-visible, input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
   </style>
 </head>
@@ -455,8 +458,10 @@
   <div class="layar" id="warga">
     <div class="kolom">
       <div class="kepala-warga">
-        <button class="kembali" onclick="tampil('landing')">‹ Kembali</button>
-        <h2 class="nama-masjid">Masjid Nurul Firdaus</h2>
+        <div><small>Laporan Kas</small><h2 class="nama-masjid">Masjid Nurul Firdaus</h2></div>
+        <button class="ikon-login" onclick="masukPengurus()" aria-label="Masuk sebagai pengurus" title="Masuk sebagai pengurus">
+          <svg fill="none" stroke="currentColor" stroke-width="2" width="22" height="22" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </button>
       </div>
       <div id="wargaBeranda" aria-live="polite"></div>
       <div class="panel" id="wargaLaporan" style="display:none">
@@ -481,14 +486,8 @@
     </div>
 
     <div class="login-card">
-      <div id="pilihan">
-        <h2>Selamat Datang</h2>
-        <p class="sub">Lihat pemasukan, pengeluaran, dan saldo kas masjid</p>
-        <button type="button" class="btn-primary-lg" onclick="bukaWarga()">Lihat Kas</button>
-        <button type="button" class="btn-garis" onclick="masukPengurus()">Masuk sebagai pengurus</button>
-      </div>
-      <div id="kotakLogin" style="display:none">
-      <button type="button" class="kembali" onclick="tampil('landing')">‹ Kembali</button>
+      <div id="kotakLogin">
+      <button type="button" class="kembali" onclick="bukaWarga()">‹ Kembali ke laporan</button>
       <h2>Login ke Akun Anda</h2>
       <p class="sub">Masuk untuk mengakses sistem Manajemen Kas Masjid</p>
       <form onsubmit="return doLogin(event)">
@@ -617,9 +616,7 @@
       if (id !== 'warga') $('wargaTahun').innerHTML = '';
       if (id !== 'appShell') $('content').innerHTML = '';
       $('warga').style.display = id === 'warga' ? 'block' : 'none';
-      $('loginScreen').style.display = id === 'landing' || id === 'loginScreen' ? 'flex' : 'none';
-      $('pilihan').style.display = id === 'landing' ? '' : 'none';
-      $('kotakLogin').style.display = id === 'loginScreen' ? '' : 'none';
+      $('loginScreen').style.display = id === 'loginScreen' ? 'flex' : 'none';
       $('appShell').classList.toggle('active', id === 'appShell');
       $('bottomNav').style.display = id === 'appShell' ? '' : 'none';
       closeModal();
@@ -638,6 +635,7 @@
       $('loginFootMasjid').textContent = nama;
     }
     function masukPengurus() {
+      urutanWarga++; // batalkan pemuatan halaman pengunjung
       if (S.user) { tampil('appShell'); render(); }
       else if (S.token) boot();
       else { tampil('loginScreen'); rpc('apiBoot', '').then(d => { S.peng = d.peng; pasangNama(S.peng.namaMasjid); }).catch(() => {}); }
@@ -712,7 +710,7 @@
       } catch (e) {
         if (nomor !== urutanWarga) return;
         if (simpanan && simpanan.transaksi) { const i = document.querySelector('.info-baru'); if (i) i.textContent = 'Belum bisa memperbarui. Ini data terakhir dibuka.'; }
-        else $('wargaBeranda').textContent = 'Gagal memuat: ' + e.message + ' Tekan Kembali, lalu coba lagi.';
+        else $('wargaBeranda').textContent = 'Gagal memuat: ' + e.message + ' Muat ulang halaman untuk mencoba lagi.';
       }
     }
     function bulanTutup() { return S.tutup.reduce((m, x) => x.bulan > m ? x.bulan : m, ''); }
@@ -725,6 +723,7 @@
         if (rec.saldoAkhir !== hitungBulan(ym).saldoAkhir) isi += '<p style="color:var(--red)">⚠ Saldo berubah sejak ditutup. Periksa sheet Transaksi.</p>';
       }
       if (admin && !terkunci && ym < hariIni().slice(0, 7)) isi += `<button class="btn-save" onclick="tutupBuku('${ym}')">Tutup buku bulan ini</button>`;
+      if (admin && !terkunci && ym >= hariIni().slice(0, 7)) isi += `<p style="font-size:13px;color:var(--muted)">Tombol tutup buku muncul setelah bulan ini berakhir. Untuk menutup bulan lalu, pilih bulannya di atas.</p>`;
       if (admin && k) isi += `<button class="btn-cancel" style="margin-top:8px" onclick="bukaBuku()">Buka kembali ${k}</button>`;
       return `<div class="panel"><div class="panel-head"><h3>Tutup Buku</h3></div>${isi}</div>`;
     }
@@ -1033,7 +1032,7 @@
           <button class="btn-add-out" onclick="openFormTransaksi(null,'Pengeluaran')">－ Tambah Pengeluaran</button>
         `;
       } else if (S.tab === 'pengguna') {
-        $('topActions').innerHTML = `<button class="btn-add-in" onclick="openFormPengguna()">＋ Tambah Pengguna</button>`;
+        $('topActions').innerHTML = '';
       } else {
         $('topActions').innerHTML = '';
       }
@@ -1352,7 +1351,8 @@
       }
       $('content').innerHTML = `
         <div class="panel">
-          <div class="table-wrap">
+          <button class="btn-add-in" style="margin-bottom:12px" onclick="openFormPengguna()">＋ Tambah Pengguna</button>
+          <div class="table-wrap tetap">
             <table class="data-tbl">
               <thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody>
@@ -1674,7 +1674,7 @@
       try { await rpc('apiLogout', S.token); } catch (e) {}
       keluarSesi();
       $('logPass').value = '';
-      tampil('landing');
+      bukaWarga();
       toast('Anda sudah keluar', 'ok');
     }
 
@@ -1702,9 +1702,7 @@
 
     function closeModal() { $('modalRoot').innerHTML = ''; }
 
-    tampil('landing');
-    if (S.token) boot();
-    else if (location.hash === '#warga') bukaWarga();
+    bukaWarga(); // semua orang mulai dari halaman pengunjung
   </script>
 </body>
 </html>
